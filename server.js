@@ -194,4 +194,7 @@ app.delete("/api/categorias/:id", (req, res) => {
   res.json({ correcto: true });
 });
 
+// Ruta ligera para mantener el servicio despierto sin gastar tokens ni base de datos.
+app.get("/ping", (req, res) => res.status(200).send("OK"));
+
 app.listen(PORT, () => console.log(`ThermoAir Tasks: http://localhost:${PORT}`));
