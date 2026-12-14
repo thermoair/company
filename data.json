@@ -1,0 +1,20 @@
+{
+  "tareas": [],
+  "categorias": [
+    {
+      "id": 3,
+      "dueno": "Deiwar",
+      "titulo": "Entregas al jefe",
+      "descripcion": "trabajos, propuestas y demas elementos que debo entregarles al jefe, mi tio marlon",
+      "color": "#FFE4E6"
+    },
+    {
+      "id": 5,
+      "dueno": "Deiwar",
+      "titulo": "Oficina",
+      "descripcion": "Cosas que ayuden a que la oficina esté en pleno.",
+      "color": "#F3E8FF"
+    }
+  ],
+  "siguienteId": 10
+}

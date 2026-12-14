@@ -1,0 +1,17 @@
+{
+  "name": "proyecto-organizacion",
+  "version": "1.0.0",
+  "description": "Núcleo de herramientas de Proyecto Organizacion",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  }
+}
