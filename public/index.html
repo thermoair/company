@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThermoAir | Portal Corporativo</title>
+
+<!-- Tipografías corporativas modernas -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --azul-oscuro: #0f1e38;
+    --azul: #1e355e;
+    --azul-hover: #2a487c;
+    --acento: #3b82f6;
+    --fondo: #f1f5f9;
+    --texto-principal: #1e293b;
+    --texto-secundario: #64748b;
+    --borde: #cbd5e1;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--fondo);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: var(--texto-principal);
+}
+
+/* Fondo con múltiples capas geométricas */
+.fondo {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #0b162a 0%, #172b4d 50%, #24406e 100%);
+    overflow: hidden;
+}
+
+.circulo {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* Círculo grande superior derecho */
+.c1 {
+    width: 680px;
+    height: 680px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, transparent 70%);
+    right: -200px;
+    top: -220px;
+}
+
+/* Anillo concéntrico superior derecho */
+.c2 {
+    width: 480px;
+    height: 480px;
+    border: 1px dashed rgba(255, 255, 255, 0.12);
+    right: -100px;
+    top: -120px;
+}
+
+/* Círculo inferior izquierdo */
+.c3 {
+    width: 520px;
+    height: 520px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
+    left: -180px;
+    bottom: -180px;
+}
+
+/* Círculo flotante medio izquierdo */
+.c4 {
+    width: 240px;
+    height: 240px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    left: 12%;
+    top: 15%;
+}
+
+/* Círculo flotante inferior derecho */
+.c5 {
+    width: 310px;
+    height: 310px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.015);
+    right: 15%;
+    bottom: 8%;
+}
+
+/* Tarjeta principal */
+.contenedor {
+    position: relative;
+    z-index: 1;
+    width: 90%;
+    max-width: 410px;
+    padding: 42px 38px 34px;
+    background: #ffffff;
+    border-radius: 12px;
+    border-top: 4px solid var(--azul);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+}
+
+.marca {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.logo {
+    width: 52px;
+    height: 52px;
+    background: linear-gradient(135deg, var(--azul), var(--azul-oscuro));
+    color: #ffffff;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    box-shadow: 0 4px 12px rgba(30, 53, 94, 0.25);
+}
+
+.marca h1 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--azul-oscuro);
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: 1.5px;
+}
+
+.marca p {
+    color: var(--texto-secundario);
+    font-size: 13px;
+    font-weight: 500;
+    margin-top: 6px;
+}
+
+.formulario label {
+    display: block;
+    color: var(--texto-principal);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin: 18px 0 7px;
+}
+
+.formulario input {
+    width: 100%;
+    padding: 12px 14px;
+    font-family: 'Inter', sans-serif;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    font-size: 14px;
+    color: var(--texto-principal);
+    background-color: #f8fafc;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.formulario input::placeholder {
+    color: #94a3b8;
+}
+
+.formulario input:focus {
+    background-color: #ffffff;
+    border-color: var(--azul);
+    box-shadow: 0 0 0 3px rgba(30, 53, 94, 0.12);
+}
+
+.boton {
+    width: 100%;
+    margin-top: 26px;
+    padding: 13px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--azul);
+    border: none;
+    border-radius: 6px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.boton:hover {
+    background: var(--azul-hover);
+    box-shadow: 0 4px 12px rgba(30, 53, 94, 0.2);
+}
+
+.boton:active {
+    transform: translateY(1px);
+}
+
+.boton:disabled {
+    opacity: 0.65;
+    cursor: wait;
+    transform: none;
+    box-shadow: none;
+}
+
+.mensaje {
+    display: none;
+    margin-top: 16px;
+    padding: 11px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+}
+
+.mensaje.error {
+    display: block;
+    color: #991b1b;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+}
+
+.pie {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 500;
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid #f1f5f9;
+    letter-spacing: 0.3px;
+}
+
+@media(max-width: 480px) {
+    .contenedor {
+        padding: 34px 24px 28px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="fondo">
+    <div class="circulo c1"></div>
+    <div class="circulo c2"></div>
+    <div class="circulo c3"></div>
+    <div class="circulo c4"></div>
+    <div class="circulo c5"></div>
+</div>
+
+<div class="contenedor">
+
+    <div class="marca">
+        <div class="logo">TA</div>
+        <h1>ThermoAir</h1>
+        <p>Plataforma De Operaciones</p>
+    </div>
+
+    <form class="formulario" id="formLogin">
+
+        <label for="usuario">Usuario</label>
+        <input
+            type="text"
+            id="usuario"
+            placeholder="Ej. Jperezz"
+            autocomplete="username"
+            required
+        >
+
+        <label for="password">Contraseña</label>
+        <input
+            type="password"
+            id="password"
+            placeholder="••••••••••••"
+            autocomplete="current-password"
+            required
+        >
+
+        <button class="boton" id="botonLogin" type="submit">
+            Acceder al sistema
+        </button>
+
+        <div id="mensaje" class="mensaje"></div>
+
+    </form>
+
+    <div class="pie">
+        ThermoAir S.A.S.
+    </div>
+
+</div>
+
+<script>
+const formulario = document.getElementById("formLogin");
+
+formulario.addEventListener("submit", async (e) => {
+
+    e.preventDefault();
+
+    const boton = document.getElementById("botonLogin");
+    const mensaje = document.getElementById("mensaje");
+
+    boton.disabled = true;
+    boton.textContent = "Verificando credenciales...";
+    mensaje.className = "mensaje";
+    mensaje.textContent = "";
+
+    try {
+
+        const respuesta = await fetch("/api/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "same-origin",
+            body: JSON.stringify({
+                usuario: document.getElementById("usuario").value.trim(),
+                password: document.getElementById("password").value
+            })
+        });
+
+        const datos = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(datos.error || "Credenciales incorrectas.");
+        }
+
+        window.location.href = "/inicio.html";
+
+    } catch (error) {
+
+        mensaje.textContent = error.message;
+        mensaje.className = "mensaje error";
+
+    } finally {
+
+        boton.disabled = false;
+        boton.textContent = "Acceder al sistema";
+
+    }
+
+});
+</script>
+
+</body>
+</html>
