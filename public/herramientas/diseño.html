@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThermoAir Tasks & Taller</title>
+<style>
+  :root { --azul:#203764; --texto:#182235; --muted:#667389; --borde:#e3e8f0; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#f7f8fb; color:var(--texto); font-family:"Segoe UI",system-ui,sans-serif; font-size:14px; }
+  button,input,textarea,select { font:inherit; color:inherit; }
+  button { cursor:pointer; border:0; background:none; }
+  input,textarea,select { width:100%; padding:10px 12px; border:1px solid var(--borde); border-radius:10px; background:#fff; }
+  header { background:var(--azul); color:#fff; padding:14px max(4vw,16px); display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  header input { width:170px; color:var(--texto); }
+  main { width:min(1150px,94%); margin:24px auto 60px; display:grid; gap:20px; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .stats div, .caja { background:#fff; border:1px solid var(--borde); border-radius:16px; padding:16px 18px; }
+  .stats span { display:block; color:var(--muted); font-size:12px; }
+  .stats b { font-size:26px; }
+  h2 { font-size:17px; margin:0; }
+  h3 { font-size:14px; margin:0 0 8px; }
+  .fila { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:12px; }
+  .grupo-btn { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .suave { padding:8px 13px; border-radius:20px; background:#eaf0fa; color:var(--azul); font-weight:600; font-size:13px; }
+  .principal { padding:10px 18px; border-radius:20px; background:var(--azul); color:#fff; font-weight:600; }
+  .escribir { display:flex; gap:8px; margin-top:10px; align-items:flex-end; }
+  .escribir textarea { resize:none; height:46px; border-radius:23px; padding:12px 18px; }
+  #enviar { flex:0 0 46px; height:46px; border-radius:50%; background:var(--azul); color:#fff; font-size:19px; }
+  #enviar.grabando { background:#c54b4b; }
+  .tablon { background:#d9bf9a; border:10px solid #a98560; border-radius:14px; padding:14px; display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .zona { min-height:280px; border-radius:10px; padding:8px; background:rgba(255,255,255,.22); }
+  .zona.sobre { outline:3px dashed var(--azul); }
+  .zona h3 { margin:2px 4px 18px; font-size:14px; }
+  .nota { position:relative; padding:22px 14px 12px; margin-bottom:18px; box-shadow:0 6px 12px rgba(60,40,20,.2); transform:rotate(-.7deg); overflow-wrap:anywhere; }
+  .nota:nth-of-type(even) { transform:rotate(.8deg); }
+  .nota h4 { margin:0 0 6px; font-size:15px; }
+  .nota p { margin:0 0 8px; white-space:pre-wrap; font-size:13px; }
+  .meta { font-size:12px; color:#48546a; padding-right:28px; }
+  .pin { position:absolute; top:-9px; left:calc(50% - 11px); width:22px; height:22px; border-radius:50%; cursor:grab; touch-action:none; box-shadow:0 3px 5px rgba(0,0,0,.35), inset 3px 3px 5px rgba(255,255,255,.45); }
+  .lapiz { position:absolute; right:8px; bottom:8px; font-size:16px; }
+  .fantasma { position:fixed; pointer-events:none; z-index:50; opacity:.9; }
+  #papelera { border:2px dashed #b8c2d3; }
+  #basura { display:flex; flex-wrap:wrap; gap:16px; padding-top:10px; }
+  #basura .nota { width:210px; margin:0; }
+
+  /* Taller: buses, visitas, salidas y servicios */
+  .taller-grid { display:grid; grid-template-columns:1.1fr 1.4fr; gap:16px; align-items:start; }
+  .panel-lista { border:1px solid var(--borde); border-radius:12px; padding:12px; background:#fafbfd; max-height:420px; overflow:auto; display:grid; gap:10px; }
+  .item-visita { border:1px solid var(--borde); border-radius:12px; padding:12px 14px; background:#fff; text-align:left; display:grid; gap:4px; transition:border-color .15s, background .15s; }
+  .item-visita:hover { border-color:var(--azul); }
+  .item-visita.activa { border:2px solid var(--azul); background:#f2f6fc; }
+  .item-top { display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:600; }
+  .badge { font-size:11px; padding:3px 9px; border-radius:999px; background:#eaf0fa; color:var(--azul); font-weight:600; white-space:nowrap; }
+  .badge.abierta { background:#fef9c3; color:#854d0e; }
+  .badge.cerrada { background:#dcfce7; color:#166534; }
+  .muted { color:var(--muted); font-size:12px; }
+  .detalle-box { border:1px solid var(--borde); border-radius:12px; padding:14px; background:#fff; display:grid; gap:14px; }
+  .sub-tabla { width:100%; border-collapse:collapse; font-size:13px; }
+  .sub-tabla th, .sub-tabla td { border-bottom:1px solid var(--borde); padding:8px 6px; text-align:left; vertical-align:top; }
+  .sub-tabla th { color:var(--muted); font-size:12px; font-weight:600; }
+  .total-linea { display:flex; justify-content:space-between; align-items:center; padding-top:8px; font-weight:700; }
+  .chips-buses { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .chip-bus { padding:6px 12px; border-radius:999px; border:1px solid var(--borde); background:#fff; font-size:12px; }
+
+  dialog { border:0; border-radius:16px; padding:22px; width:min(440px,94vw); box-shadow:0 20px 60px rgba(0,0,0,.3); }
+  dialog::backdrop { background:rgba(20,30,50,.45); }
+  dialog label { display:block; font-size:12px; font-weight:600; margin:10px 0 4px; }
+  .dos { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .colores { display:flex; gap:8px; flex-wrap:wrap; }
+  .colores input { appearance:none; width:30px; height:30px; border-radius:50%; padding:0; background:var(--c); }
+  .colores input:checked { border:3px solid var(--azul); }
+  #aviso { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--texto); color:#fff; padding:10px 16px; border-radius:20px; z-index:60; }
+  @media (max-width:900px) { .taller-grid { grid-template-columns:1fr; } }
+  @media (max-width:800px) { .tablon { grid-template-columns:1fr; } .zona { min-height:130px; } .stats { grid-template-columns:repeat(2,1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <strong>ThermoAir Tasks</strong>
+  <label>Soy <input id="usuario" placeholder="Tu nombre"></label>
+</header>
+<main>
+  <section class="stats">
+    <div><span>Total de tareas</span><b id="sTotal">0</b></div>
+    <div><span>Pendientes</span><b id="s-pendiente">0</b></div>
+    <div><span>En proceso</span><b id="s-en-proceso">0</b></div>
+    <div><span>Completadas</span><b id="s-completada">0</b></div>
+  </section>
+
+  <section class="caja">
+    <div class="fila"><h2>✦ Tu asistente</h2><button class="suave" id="nuevaCat">Mis categorías</button></div>
+    <div class="escribir">
+      <textarea id="texto" maxlength="1200" placeholder="Escribe o habla: «el jueves de la otra semana entrego el proyecto»"></textarea>
+      <button id="enviar" aria-label="Grabar voz">🎤</button>
+    </div>
+  </section>
+
+  <section class="caja" id="seccionTaller">
+    <div class="fila">
+      <h2>🚌 Buses, visitas y servicios</h2>
+      <div class="grupo-btn">
+        <select id="filtroBus" style="width:auto">
+          <option value="">Todos los buses</option>
+        </select>
+        <button class="suave" id="btnNuevoBus">+ Nuevo bus</button>
+      </div>
+    </div>
+
+    <div class="chips-buses" id="listaBuses"></div>
+
+    <div class="taller-grid">
+      <div>
+        <h3>Visitas registradas</h3>
+        <div class="panel-lista" id="listaVisitas">
+          <span class="muted">Cargando visitas…</span>
+        </div>
+      </div>
+
+      <div class="detalle-box" id="detalleVisita">
+        <span class="muted">Selecciona una visita para ver sus salidas de bodega y servicios/trabajos.</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="fila">
+      <h2>Seguimiento</h2>
+      <select id="filtro" style="width:auto">
+        <option value="todas">Todas las tareas</option>
+        <option value="mias">Mis tareas</option>
+        <option value="urgentes">Prioridad alta o urgente</option>
+      </select>
+    </div>
+    <div class="tablon">
+      <div class="zona" data-zona="pendiente"><h3>Pendientes</h3><div></div></div>
+      <div class="zona" data-zona="en-proceso"><h3>En proceso</h3><div></div></div>
+      <div class="zona" data-zona="completada"><h3>Completadas</h3><div></div></div>
+    </div>
+  </section>
+
+  <section class="caja zona" id="papelera" data-zona="papelera">
+    <div class="fila"><h2>🗑️ Papelera (se borra a los 3 días)</h2><button class="suave" id="vaciar">Vaciar papelera</button></div>
+    <div id="basura"></div>
+  </section>
+</main>
+
+<dialog id="editor">
+  <form method="dialog" id="formTarea">
+    <h2>Editar tarea</h2>
+    <label>Título de la tarea</label><input name="titulo" maxlength="140" required>
+    <label>Descripción</label><textarea name="descripcion" maxlength="1000" rows="3"></textarea>
+    <label>Responsable</label><input name="responsable" maxlength="80">
+    <label>Categoría</label><select name="categoriaId"></select>
+    <label>Prioridad</label>
+    <select name="prioridad"><option value="baja">Baja</option><option value="media">Media</option><option value="alta">Alta</option><option value="urgente">Urgente</option></select>
+    <div class="dos">
+      <div><label>Fecha límite</label><input name="fecha" type="date"></div>
+      <div><label>Hora (opcional)</label><input name="hora" type="time"></div>
+    </div>
+    <div class="fila" style="margin:16px 0 0"><button class="suave" value="no" formnovalidate>Cancelar</button><button class="principal" value="si">Guardar cambios</button></div>
+  </form>
+</dialog>
+
+<dialog id="categorias">
+  <form id="formCat">
+    <h2>Mis categorías</h2>
+    <div id="listaCat"></div>
+    <label>Título</label><input name="titulo" maxlength="60" required>
+    <label>Descripción (ayuda a la IA a elegirla)</label><textarea name="descripcion" maxlength="300" rows="2"></textarea>
+    <label>Color</label><div class="colores" id="colores"></div>
+    <div class="fila" style="margin:16px 0 0"><button type="button" class="suave" onclick="this.closest('dialog').close()">Cerrar</button><button class="principal">Crear categoría</button></div>
+  </form>
+</dialog>
+
+<dialog id="modalBus">
+  <form id="formBus">
+    <h2>Nuevo bus</h2>
+    <label>Placa</label>
+    <input name="placa" maxlength="20" placeholder="Ej: ABC-123" required>
+    <label>Nombre / Referencia</label>
+    <input name="nombre" maxlength="80" placeholder="Ej: Bus 04 - Carrocería X">
+    <label>ID de cliente (opcional)</label>
+    <input name="cliente_id" type="number" min="1" placeholder="Ej: 12">
+    <div class="fila" style="margin:16px 0 0">
+      <button type="button" class="suave" onclick="this.closest('dialog').close()">Cancelar</button>
+      <button class="principal">Guardar bus</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="aviso" hidden></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const PINES = { "#DBEAFE":"#3B82F6", "#DCFCE7":"#22C55E", "#FEF9C3":"#EAB308", "#FFEDD5":"#F97316", "#FFE4E6":"#F43F5E", "#F3E8FF":"#A855F7", "#CFFAFE":"#06B6D4", "#F1F5F9":"#64748B", "#FFFFFF":"#94A3B8" };
+let datos = { tareas:[], categorias:[] };
+let taller = { buses:[], visitas:[], visitaSeleccionada:null, salidas:[], trabajos:[] };
+let editando = null;
+
+const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&", "<":"<", ">":">", '"':""", "'":"'" })[c]);
+const yo = () => $("usuario").value.trim();
+const mio = (nombre) => nombre.toLowerCase() === yo().toLowerCase();
+const moneda = (n) => "$" + Number(n || 0).toLocaleString("es-CO");
+
+function avisar(t) {
+  $("aviso").textContent = t;
+  $("aviso").hidden = false;
+  clearTimeout(avisar.t);
+  avisar.t = setTimeout(() => $("aviso").hidden = true, 4000);
+}
+
+async function api(url, method = "GET", body) {
+  const r = await fetch("/api" + url, { method, headers:{ "Content-Type":"application/json" }, body: body && JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "Error en el servidor.");
+  return d;
+}
+
+async function cargar() {
+  try { datos = await api("/datos"); pintar(); }
+  catch (e) { avisar(e.message); }
+}
+
+async function accion(url, method, body) {
+  try { await api(url, method, body); } catch (e) { avisar(e.message); }
+  await cargar();
+}
+
+// --- Buses, visitas, salidas y servicios ---
+async function cargarTaller() {
+  try {
+    const [busesRes, visitasRes] = await Promise.all([
+      api("/buses").catch(() => []),
+      api("/visitas").catch(() => [])
+    ]);
+    taller.buses = Array.isArray(busesRes) ? busesRes : (busesRes.buses || []);
+    taller.visitas = Array.isArray(visitasRes) ? visitasRes : (visitasRes.visitas || []);
+    pintarTaller();
+
+    const visibles = visitasFiltradas();
+    if (visibles.length) {
+      const existe = visibles.some(v => v.id === taller.visitaSeleccionada);
+      await seleccionarVisita(existe ? taller.visitaSeleccionada : visibles[0].id);
+    } else {
+      taller.visitaSeleccionada = null;
+      taller.salidas = [];
+      taller.trabajos = [];
+      pintarDetalleVisita();
+    }
+  } catch (e) {
+    avisar(e.message);
+  }
+}
+
+function visitasFiltradas() {
+  const busId = Number($("filtroBus").value || 0);
+  if (!busId) return taller.visitas;
+  return taller.visitas.filter(v => Number(v.bus_id) === busId);
+}
+
+function etiquetaBus(busId) {
+  const b = taller.buses.find(x => Number(x.id) === Number(busId));
+  if (!b) return busId ? `Bus #${busId}` : "Sin bus";
+  return [b.placa, b.nombre].filter(Boolean).join(" · ") || `Bus #${b.id}`;
+}
+
+function pintarTaller() {
+  const sel = $("filtroBus");
+  const actual = sel.value;
+  sel.innerHTML = '<option value="">Todos los buses</option>' +
+    taller.buses.map(b => `<option value="${b.id}">${esc([b.placa, b.nombre].filter(Boolean).join(" · ") || "Bus #" + b.id)}</option>`).join("");
+  if ([...sel.options].some(o => o.value === actual)) sel.value = actual;
+
+  $("listaBuses").innerHTML = taller.buses.length
+    ? taller.buses.map(b => `<span class="chip-bus"><b>${esc(b.placa || "S/P")}</b>${b.nombre ? " · " + esc(b.nombre) : ""}</span>`).join("")
+    : `<span class="muted">Aún no hay buses registrados. Usa "+ Nuevo bus" para crear uno.</span>`;
+
+  const visibles = visitasFiltradas();
+  $("listaVisitas").innerHTML = visibles.length
+    ? visibles.map(v => {
+        const abierta = !v.fecha_salida;
+        const activa = Number(v.id) === Number(taller.visitaSeleccionada);
+        return `<button type="button" class="item-visita ${activa ? "activa" : ""}" data-visita="${v.id}">
+          <div class="item-top">
+            <span>${esc(etiquetaBus(v.bus_id))}</span>
+            <span class="badge ${abierta ? "abierta" : "cerrada"}">${abierta ? "En taller" : "Finalizada"}</span>
+          </div>
+          <div class="muted">Visita #${v.id} · Entrada: ${esc(v.fecha_entrada || "")} ${esc((v.hora_entrada || "").slice(0,5))}</div>
+          ${v.observaciones ? `<div class="muted">${esc(v.observaciones)}</div>` : ""}
+        </button>`;
+      }).join("")
+    : `<span class="muted">No hay visitas para este filtro.</span>`;
+}
+
+async function seleccionarVisita(visitaId) {
+  taller.visitaSeleccionada = Number(visitaId);
+  pintarTaller();
+  try {
+    const detalle = await api(`/visitas/${visitaId}/detalle`).catch(() => ({ salidas: [], trabajos: [] }));
+    taller.salidas = Array.isArray(detalle.salidas) ? detalle.salidas : [];
+    taller.trabajos = Array.isArray(detalle.trabajos) ? detalle.trabajos : [];
+  } catch {
+    taller.salidas = [];
+    taller.trabajos = [];
+  }
+  pintarDetalleVisita();
+}
+
+function pintarDetalleVisita() {
+  const caja = $("detalleVisita");
+  const visita = taller.visitas.find(v => Number(v.id) === Number(taller.visitaSeleccionada));
+  if (!visita) {
+    caja.innerHTML = `<span class="muted">Selecciona una visita para ver sus salidas de bodega y servicios/trabajos.</span>`;
+    return;
+  }
+
+  const filasSalidas = taller.salidas.length
+    ? `<table class="sub-tabla">
+        <thead><tr><th>Código</th><th>Tipo</th><th>Cantidad</th><th>Recibe</th></tr></thead>
+        <tbody>${taller.salidas.map(s => `
+          <tr>
+            <td><b>${esc(s.codigo || ("#" + s.producto_id))}</b></td>
+            <td>${esc(s.tipo || "salida")}</td>
+            <td>${esc(s.cantidad ?? 1)}</td>
+            <td>${esc(s.recibe || "-")}</td>
+          </tr>`).join("")}</tbody>
+      </table>`
+    : `<p class="muted" style="margin:0">Sin salidas de bodega registradas en esta visita.</p>`;
+
+  const totalTrabajos = taller.trabajos.reduce((acc, tr) => acc + Number(tr.subtotal ?? (Number(tr.cantidad || 1) * Number(tr.precio || 0))), 0);
+  const filasTrabajos = taller.trabajos.length
+    ? `<table class="sub-tabla">
+        <thead><tr><th>Tipo</th><th>Detalle / Código</th><th>Cant.</th><th>Precio</th><th>Subtotal</th></tr></thead>
+        <tbody>${taller.trabajos.map(tr => {
+          const tipoLabel = tr.tipo_item === "servicio_registrado"
+            ? "Servicio reg."
+            : tr.tipo_item === "servicio_no_registrado"
+              ? "Servicio libre"
+              : "Producto";
+          const detalleTxt = tr.tipo_item === "servicio_registrado"
+            ? (tr.servicio_codigo || "")
+            : tr.tipo_item === "servicio_no_registrado"
+              ? (tr.descripcion || "")
+              : (tr.codigo_producto || ("Producto #" + tr.producto_id));
+          const sub = Number(tr.subtotal ?? (Number(tr.cantidad || 1) * Number(tr.precio || 0)));
+          return `<tr>
+            <td><span class="badge">${esc(tipoLabel)}</span></td>
+            <td>${esc(detalleTxt)}</td>
+            <td>${esc(tr.cantidad ?? 1)}</td>
+            <td>${moneda(tr.precio)}</td>
+            <td><b>${moneda(sub)}</b></td>
+          </tr>`;
+        }).join("")}</tbody>
+      </table>
+      <div class="total-linea"><span>Total trabajos / servicios</span><span>${moneda(totalTrabajos)}</span></div>`
+    : `<p class="muted" style="margin:0">Sin servicios ni trabajos registrados en esta visita.</p>`;
+
+  caja.innerHTML = `
+    <div class="fila" style="margin-bottom:0">
+      <div>
+        <h3 style="margin:0">Visita #${visita.id} · ${esc(etiquetaBus(visita.bus_id))}</h3>
+        <span class="muted">Entrada: ${esc(visita.fecha_entrada || "-")} ${esc((visita.hora_entrada || "").slice(0,5))}${visita.fecha_salida ? " · Salida: " + esc(visita.fecha_salida) : ""}</span>
+      </div>
+      <span class="badge ${!visita.fecha_salida ? "abierta" : "cerrada"}">${!visita.fecha_salida ? "En taller" : "Finalizada"}</span>
+    </div>
+    <div>
+      <h3>Salidas de bodega</h3>
+      ${filasSalidas}
+    </div>
+    <div>
+      <h3>Servicios y trabajos de la visita</h3>
+      ${filasTrabajos}
+    </div>
+  `;
+}
+
+$("filtroBus").onchange = async () => {
+  pintarTaller();
+  const visibles = visitasFiltradas();
+  if (visibles.length) {
+    await seleccionarVisita(visibles[0].id);
+  } else {
+    taller.visitaSeleccionada = null;
+    taller.salidas = [];
+    taller.trabajos = [];
+    pintarDetalleVisita();
+  }
+};
+
+$("listaVisitas").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-visita]");
+  if (btn) seleccionarVisita(btn.dataset.visita);
+});
+
+$("btnNuevoBus").onclick = () => {
+  $("formBus").reset();
+  $("modalBus").showModal();
+};
+
+$("formBus").onsubmit = async (e) => {
+  e.preventDefault();
+  const raw = Object.fromEntries(new FormData(e.target));
+  const payload = {
+    placa: raw.placa.trim().toUpperCase(),
+    nombre: raw.nombre.trim() || null,
+    cliente_id: raw.cliente_id ? Number(raw.cliente_id) : null
+  };
+  try {
+    await api("/buses", "POST", payload);
+    $("modalBus").close();
+    avisar("Bus creado.");
+    await cargarTaller();
+  } catch (err) {
+    avisar(err.message);
+  }
+};
+
+// --- Tablero de tareas ---
+function fechaBonita(t) {
+  if (!t.fecha) return "";
+  const f = new Date(t.fecha + "T12:00").toLocaleDateString("es-CO", { weekday:"short", day:"numeric", month:"short" });
+  return `📅 ${f}${t.hora ? " · " + t.hora : ""}`;
+}
+
+function nota(t) {
+  const cat = datos.categorias.find(c => c.id === t.categoriaId);
+  const color = cat ? cat.color : "#FFFFFF";
+  const borrar = t.eliminada
+    ? `<button class="suave" data-restaurar="${t.id}">Restaurar</button> <button class="suave" data-borrar="${t.id}">Borrar</button>`
+    : `<button class="lapiz" data-editar="${t.id}" aria-label="Editar">✏️</button>`;
+  return `<article class="nota" style="background:${color}" data-id="${t.id}">
+    <span class="pin" style="background-color:${PINES[color]}" title="Arrastrar"></span>
+    <h4>${esc(t.titulo)}</h4>
+    ${t.descripcion ? `<p>${esc(t.descripcion)}</p>` : ""}
+    <div class="meta">${[fechaBonita(t), "Prioridad " + t.prioridad, esc(t.responsable), cat && esc(cat.titulo)].filter(Boolean).join("<br>")}</div>
+    ${borrar}</article>`;
+}
+
+function pintar() {
+  const activas = datos.tareas.filter(t => !t.eliminada);
+  const filtro = $("filtro").value;
+  const visibles = activas.filter(t => filtro === "mias" ? mio(t.responsable) : filtro === "urgentes" ? ["alta","urgente"].includes(t.prioridad) : true);
+  $("sTotal").textContent = activas.length;
+  for (const estado of ["pendiente","en-proceso","completada"]) {
+    $("s-" + estado).textContent = activas.filter(t => t.estado === estado).length;
+    document.querySelector(`[data-zona="${estado}"] div`).innerHTML = visibles.filter(t => t.estado === estado).map(nota).join("");
+  }
+  $("basura").innerHTML = datos.tareas.filter(t => t.eliminada).map(nota).join("") || "Arrastra aquí las notas que ya no necesites.";
+  $("listaCat").innerHTML = datos.categorias.filter(c => mio(c.dueno)).map(c =>
+    `<div class="fila" style="background:${c.color};padding:8px 12px;border-radius:10px"><span><b>${esc(c.titulo)}</b><br>${esc(c.descripcion)}</span><button type="button" data-borrarcat="${c.id}" aria-label="Eliminar categoría">×</button></div>`).join("");
+}
+
+// Arrastre desde el pin (ratón y pantalla táctil)
+document.addEventListener("pointerdown", (e) => {
+  const pin = e.target.closest(".pin");
+  if (!pin) return;
+  e.preventDefault();
+  const original = pin.closest(".nota");
+  const caja = original.getBoundingClientRect();
+  const copia = original.cloneNode(true);
+  copia.classList.add("fantasma");
+  copia.style.width = caja.width + "px";
+  document.body.append(copia);
+  const zonaEn = (ev) => document.elementFromPoint(ev.clientX, ev.clientY)?.closest("[data-zona]");
+  const mover = (ev) => {
+    copia.style.left = ev.clientX - caja.width / 2 + "px";
+    copia.style.top = ev.clientY - 10 + "px";
+    document.querySelectorAll("[data-zona]").forEach(z => z.classList.toggle("sobre", z === zonaEn(ev)));
+    if (ev.clientY > innerHeight - 60) scrollBy(0, 15);
+    if (ev.clientY < 60) scrollBy(0, -15);
+  };
+  const soltar = (ev) => {
+    removeEventListener("pointermove", mover);
+    removeEventListener("pointerup", soltar);
+    removeEventListener("pointercancel", soltar);
+    const zona = ev.type === "pointerup" && zonaEn(ev);
+    copia.remove();
+    document.querySelectorAll(".sobre").forEach(z => z.classList.remove("sobre"));
+    if (!zona) return;
+    const z = zona.dataset.zona;
+    accion("/tareas/" + original.dataset.id, "PATCH", z === "papelera" ? { papelera:true } : { estado:z, papelera:false });
+  };
+  mover(e);
+  addEventListener("pointermove", mover);
+  addEventListener("pointerup", soltar);
+  addEventListener("pointercancel", soltar);
+});
+
+document.addEventListener("click", (e) => {
+  const d = e.target.closest("button")?.dataset;
+  if (!d) return;
+  if (d.restaurar) accion("/tareas/" + d.restaurar, "PATCH", { papelera:false });
+  if (d.borrar && confirm("¿Borrar definitivamente?")) accion("/papelera/" + d.borrar, "DELETE");
+  if (d.borrarcat && confirm("¿Eliminar esta categoría?")) accion("/categorias/" + d.borrarcat, "DELETE");
+  if (d.editar) {
+    editando = datos.tareas.find(t => t.id === Number(d.editar));
+    const f = $("formTarea");
+    opcionesCategoria(editando.responsable);
+    for (const campo of ["titulo","descripcion","responsable","categoriaId","prioridad","fecha","hora"]) f.elements[campo].value = editando[campo] ?? "";
+    $("editor").returnValue = "";
+    $("editor").showModal();
+  }
+});
+
+function opcionesCategoria(dueno) {
+  $("formTarea").elements.categoriaId.innerHTML = '<option value="">Sin categoría (blanca)</option>' +
+    datos.categorias.filter(c => c.dueno.toLowerCase() === dueno.trim().toLowerCase()).map(c => `<option value="${c.id}">${esc(c.titulo)}</option>`).join("");
+}
+$("formTarea").elements.responsable.addEventListener("change", (e) => opcionesCategoria(e.target.value));
+$("editor").addEventListener("close", () => {
+  if ($("editor").returnValue === "si") accion("/tareas/" + editando.id, "PATCH", Object.fromEntries(new FormData($("formTarea"))));
+});
+
+$("vaciar").onclick = () => confirm("¿Vaciar toda la papelera?") && accion("/papelera", "DELETE");
+$("filtro").onchange = pintar;
+
+$("colores").innerHTML = Object.keys(PINES).slice(0, 8).map((c, i) =>
+  `<input type="radio" name="color" value="${c}" style="--c:${c}" aria-label="Color ${i + 1}" ${i ? "" : "checked"}>`).join("");
+$("nuevaCat").onclick = () => yo() ? $("categorias").showModal() : avisar("Primero escribe tu nombre arriba.");
+$("formCat").onsubmit = async (e) => {
+  e.preventDefault();
+  const cuerpo = { ...Object.fromEntries(new FormData(e.target)), dueno: yo() };
+  await accion("/categorias", "POST", cuerpo);
+  e.target.reset();
+};
+
+try { $("usuario").value = localStorage.getItem("usuario") || ""; } catch {}
+$("usuario").onchange = () => {
+  try { localStorage.setItem("usuario", yo()); } catch {}
+  pintar();
+};
+
+const Voz = window.SpeechRecognition || window.webkitSpeechRecognition;
+let voz = null;
+function boton() {
+  const hay = $("texto").value.trim();
+  $("enviar").textContent = voz ? "⏹" : hay ? "➤" : "🎤";
+  $("enviar").setAttribute("aria-label", voz ? "Detener" : hay ? "Enviar" : "Grabar voz");
+  $("enviar").classList.toggle("grabando", Boolean(voz));
+}
+
+async function enviar() {
+  const texto = $("texto").value.trim();
+  if (!texto) return;
+  if (!yo()) return avisar("Primero escribe tu nombre arriba.");
+  $("enviar").disabled = true;
+  $("texto").value = "";
+  boton();
+  avisar("Creando la tarea…");
+  try {
+    const r = await api("/chat", "POST", { texto, usuario: yo() });
+    avisar(r.respuesta);
+    await cargar();
+  } catch (e) {
+    $("texto").value = texto;
+    avisar(e.message);
+  }
+  $("enviar").disabled = false;
+  boton();
+}
+
+let escuchando = false;
+
+function escuchar() {
+  const previo = $("texto").value.trim();
+  voz = new Voz();
+  voz.lang = "es-CO";
+  voz.continuous = true;
+  voz.interimResults = true;
+  voz.onresult = (e) => {
+    const dicho = [...e.results].map(r => r[0].transcript.trim()).join(" ");
+    $("texto").value = [previo, dicho].filter(Boolean).join(" ");
+  };
+  voz.onerror = (e) => {
+    if (["no-speech", "aborted"].includes(e.error)) return;
+    escuchando = false;
+    avisar("El micrófono falló (" + e.error + "). Revisa el permiso o la conexión.");
+  };
+  voz.onend = () => {
+    if (escuchando) return escuchar();
+    voz = null;
+    boton();
+  };
+  voz.start();
+  boton();
+}
+
+function dictar() {
+  if (!Voz) return avisar("Este navegador no permite dictado. Prueba en Chrome o Edge.");
+  escuchando = true;
+  escuchar();
+}
+
+function detener() {
+  escuchando = false;
+  voz.stop();
+}
+
+$("enviar").onclick = () => voz ? detener() : $("texto").value.trim() ? enviar() : dictar();
+$("texto").oninput = boton;
+$("texto").onkeydown = (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    if (!$("enviar").disabled && !voz) enviar();
+  }
+};
+
+cargar();
+cargarTaller();
+</script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThermoAir · Buses y Visitas Activas</title>
+<style>
+  :root { --azul:#203764; --texto:#182235; --muted:#667389; --borde:#e3e8f0; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#f7f8fb; color:var(--texto); font-family:"Segoe UI",system-ui,sans-serif; font-size:14px; }
+  button,input,textarea,select { font:inherit; color:inherit; }
+  button { cursor:pointer; border:0; background:none; }
+  input,textarea,select { width:100%; padding:10px 12px; border:1px solid var(--borde); border-radius:10px; background:#fff; }
+  header { background:var(--azul); color:#fff; padding:14px max(4vw,16px); display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  main { width:min(1150px,94%); margin:24px auto 60px; display:grid; gap:20px; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .stats div, .caja { background:#fff; border:1px solid var(--borde); border-radius:16px; padding:16px 18px; }
+  .stats span { display:block; color:var(--muted); font-size:12px; }
+  .stats b { font-size:26px; }
+  h2 { font-size:17px; margin:0; }
+  h3 { font-size:15px; margin:0 0 6px; }
+  .fila { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:12px; }
+  .suave { padding:8px 13px; border-radius:20px; background:#eaf0fa; color:var(--azul); font-weight:600; font-size:13px; }
+  .principal { padding:10px 18px; border-radius:20px; background:var(--azul); color:#fff; font-weight:600; }
+  .grid-buses { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; }
+  .tarjeta { border:1px solid var(--borde); border-radius:14px; padding:14px; background:#fafbfd; }
+  .meta { font-size:12px; color:var(--muted); line-height:1.45; }
+  .visitas-lista { display:grid; gap:14px; }
+  .visita-card { border:1px solid var(--borde); border-radius:14px; padding:16px; background:#fff; }
+  .visita-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding-bottom:10px; border-bottom:1px solid var(--borde); margin-bottom:12px; }
+  .badge { background:#eaf0fa; color:var(--azul); font-size:12px; font-weight:600; padding:4px 10px; border-radius:12px; }
+  .detalle-dos { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .subcaja { border:1px solid var(--borde); border-radius:12px; padding:12px; background:#fafbfd; }
+  .subcaja h4 { margin:0 0 8px; font-size:13px; color:var(--azul); }
+  .item-fila { padding:8px 0; border-bottom:1px dashed var(--borde); font-size:13px; display:flex; justify-content:space-between; gap:10px; }
+  .item-fila:last-child { border-bottom:0; padding-bottom:0; }
+  .vacio { color:var(--muted); font-size:13px; margin:0; }
+  dialog { border:0; border-radius:16px; padding:22px; width:min(430px,94vw); box-shadow:0 20px 60px rgba(0,0,0,.3); }
+  dialog::backdrop { background:rgba(20,30,50,.45); }
+  dialog label { display:block; font-size:12px; font-weight:600; margin:10px 0 4px; }
+  #aviso { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--texto); color:#fff; padding:10px 16px; border-radius:20px; z-index:60; }
+  @media (max-width:800px) {
+    .stats { grid-template-columns:1fr; }
+    .detalle-dos { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <strong>ThermoAir · Buses y Visitas</strong>
+  <button class="suave" id="btnActualizar">Actualizar</button>
+</header>
+
+<main>
+  <section class="stats">
+    <div><span>Buses creados</span><b id="sBuses">0</b></div>
+    <div><span>Visitas activas</span><b id="sVisitas">0</b></div>
+    <div><span>Salidas en visitas activas</span><b id="sSalidas">0</b></div>
+  </section>
+
+  <section class="caja">
+    <div class="fila">
+      <h2>Buses</h2>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input id="buscarBus" placeholder="Buscar por placa, nombre o cliente..." style="width:240px">
+        <button class="principal" id="btnAbrirBus">+ Nuevo bus</button>
+      </div>
+    </div>
+    <div class="grid-buses" id="listaBuses"></div>
+  </section>
+
+  <section class="caja">
+    <div class="fila">
+      <h2>Visitas activas</h2>
+      <span class="meta" id="resumenVisitas"></span>
+    </div>
+    <div class="visitas-lista" id="listaVisitas"></div>
+  </section>
+</main>
+
+<dialog id="modalBus">
+  <form id="formBus">
+    <h2>Crear bus</h2>
+    <label>Placa</label>
+    <input name="placa" maxlength="20" placeholder="Ej: ABC-123" required>
+    <label>Nombre / Identificador</label>
+    <input name="nombre" maxlength="100" placeholder="Ej: Bus 04 - Ruta Norte">
+    <label>Cliente</label>
+    <select name="cliente_id" id="selectCliente">
+      <option value="">Sin cliente asignado</option>
+    </select>
+    <div class="fila" style="margin:16px 0 0">
+      <button type="button" class="suave" onclick="this.closest('dialog').close()">Cancelar</button>
+      <button type="submit" class="principal">Guardar bus</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="aviso" hidden></div>
+
+<script>
+// Configura aquí tu proyecto de Supabase
+const SUPABASE_URL = "https://TU-PROYECTO.supabase.co";
+const SUPABASE_ANON_KEY = "TU_SUPABASE_ANON_KEY";
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&", "<":"<", ">":">", '"':""", "'":"'" })[c]);
+
+let estado = {
+  buses: [],
+  clientes: [],
+  productos: [],
+  servicios: [],
+  visitas: [],
+  salidas: [],
+  trabajos: []
+};
+
+function avisar(msg) {
+  $("aviso").textContent = msg;
+  $("aviso").hidden = false;
+  clearTimeout(avisar.t);
+  avisar.t = setTimeout(() => { $("aviso").hidden = true; }, 3500);
+}
+
+async function sb(ruta, opciones = {}) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${ruta}`, {
+    ...opciones,
+    headers: {
+      "apikey": SUPABASE_ANON_KEY,
+      "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+      "Content-Type": "application/json",
+      ...(opciones.headers || {})
+    }
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || `Error HTTP ${res.status}`);
+  }
+  const txt = await res.text();
+  return txt ? JSON.parse(txt) : null;
+}
+
+async function cargarTodo() {
+  if (!SUPABASE_URL.includes("supabase.co") || SUPABASE_ANON_KEY.startsWith("TU_")) {
+    avisar("Configura SUPABASE_URL y SUPABASE_ANON_KEY en el código.");
+    return;
+  }
+  try {
+    const [buses, clientes, productos, servicios, visitas, salidas, trabajos] = await Promise.all([
+      sb("buses?select=*&order=id.desc"),
+      sb("clientes?select=id,nombre,nit_cc&order=nombre.asc"),
+      sb("productos?select=row_id,codigo,descripcion"),
+      sb("servicios?select=codigo,descripcion,precio"),
+      sb("visitas?select=*&fecha_salida=is.null&order=fecha_entrada.desc,hora_entrada.desc"),
+      sb("salidas_bodega?select=*&order=id.desc"),
+      sb("trabajos?select=*&order=id.desc")
+    ]);
+    estado = { buses, clientes, productos, servicios, visitas, salidas, trabajos };
+    llenarClientes();
+    pintar();
+  } catch (e) {
+    avisar(e.message);
+  }
+}
+
+function llenarClientes() {
+  $("selectCliente").innerHTML =
+    '<option value="">Sin cliente asignado</option>' +
+    estado.clientes.map(c => `<option value="${c.id}">${esc(c.nombre)}${c.nit_cc ? ` (${esc(c.nit_cc)})` : ""}</option>`).join("");
+}
+
+function nombreCliente(id) {
+  const c = estado.clientes.find(x => Number(x.id) === Number(id));
+  return c ? c.nombre : "Sin cliente";
+}
+
+function infoBus(busId, busTexto) {
+  const b = estado.buses.find(x => Number(x.id) === Number(busId));
+  if (b) return `${b.placa || "Sin placa"}${b.nombre ? ` · ${b.nombre}` : ""}`;
+  return busTexto || `Bus #${busId ?? "—"}`;
+}
+
+function descripcionSalida(s) {
+  const prod = estado.productos.find(p => Number(p.row_id) === Number(s.producto_id));
+  const cod = s.codigo || prod?.codigo || "";
+  const desc = prod?.descripcion || s.tipo || "Salida de bodega";
+  return `${cod ? `<b>${esc(cod)}</b> · ` : ""}${esc(desc)}`;
+}
+
+function descripcionTrabajo(t) {
+  if (t.tipo_item === "servicio_registrado") {
+    const srv = estado.servicios.find(s => s.codigo === t.servicio_codigo);
+    return `<b>${esc(t.servicio_codigo)}</b> · ${esc(srv?.descripcion || "Servicio registrado")}`;
+  }
+  if (t.tipo_item === "servicio_no_registrado") {
+    return `<b>Mano de obra</b> · ${esc(t.descripcion || "")}`;
+  }
+  const prod = estado.productos.find(p => Number(p.row_id) === Number(t.producto_id));
+  return `<b>${esc(t.codigo_producto || prod?.codigo || "Producto")}</b> · ${esc(prod?.descripcion || "Ítem")}`;
+}
+
+function formatoMoneda(v) {
+  const n = Number(v || 0);
+  return n.toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
+}
+
+function pintar() {
+  const q = $("buscarBus").value.trim().toLowerCase();
+  const busesFiltrados = estado.buses.filter(b => {
+    if (!q) return true;
+    const cli = nombreCliente(b.cliente_id).toLowerCase();
+    return `${b.placa || ""} ${b.nombre || ""} ${cli}`.toLowerCase().includes(q);
+  });
+
+  $("listaBuses").innerHTML = busesFiltrados.length
+    ? busesFiltrados.map(b => `
+      <article class="tarjeta">
+        <h3>${esc(b.placa || "Sin placa")}</h3>
+        <div class="meta">
+          ${b.nombre ? `<div>${esc(b.nombre)}</div>` : ""}
+          <div>Cliente: ${esc(nombreCliente(b.cliente_id))}</div>
+        </div>
+      </article>
+    `).join("")
+    : `<p class="vacio">No hay buses para mostrar.</p>`;
+
+  const idsVisitasActivas = new Set(estado.visitas.map(v => Number(v.id)));
+  const salidasActivas = estado.salidas.filter(s => idsVisitasActivas.has(Number(s.visita_id)));
+
+  $("sBuses").textContent = estado.buses.length;
+  $("sVisitas").textContent = estado.visitas.length;
+  $("sSalidas").textContent = salidasActivas.length;
+  $("resumenVisitas").textContent = `${estado.visitas.length} abierta(s)`;
+
+  $("listaVisitas").innerHTML = estado.visitas.length
+    ? estado.visitas.map(v => {
+      const salidasVisita = estado.salidas.filter(s => Number(s.visita_id) === Number(v.id));
+      const trabajosVisita = estado.trabajos.filter(t => Number(t.visita_id) === Number(v.id));
+
+      return `
+        <article class="visita-card">
+          <div class="visita-head">
+            <div>
+              <h3>${esc(infoBus(v.bus_id, null))}</h3>
+              <div class="meta">Ingreso: ${esc(v.fecha_entrada || "")} ${esc((v.hora_entrada || "").slice(0,5))}${v.observaciones ? ` · ${esc(v.observaciones)}` : ""}</div>
+            </div>
+            <span class="badge">Visita #${v.id} · Activa</span>
+          </div>
+
+          <div class="detalle-dos">
+            <div class="subcaja">
+              <h4>Salidas de bodega (${salidasVisita.length})</h4>
+              ${salidasVisita.length ? salidasVisita.map(s => `
+                <div class="item-fila">
+                  <span>${descripcionSalida(s)}</span>
+                  <strong>Cant: ${esc(s.cantidad ?? 0)}</strong>
+                </div>
+              `).join("") : `<p class="vacio">Sin salidas registradas en esta visita.</p>`}
+            </div>
+
+            <div class="subcaja">
+              <h4>Servicios y trabajos (${trabajosVisita.length})</h4>
+              ${trabajosVisita.length ? trabajosVisita.map(t => `
+                <div class="item-fila">
+                  <span>${descripcionTrabajo(t)} (${esc(t.cantidad ?? 1)})</span>
+                  <strong>${formatoMoneda(t.subtotal ?? (Number(t.cantidad || 1) * Number(t.precio || 0)))}</strong>
+                </div>
+              `).join("") : `<p class="vacio">Sin servicios/trabajos en esta visita.</p>`}
+            </div>
+          </div>
+        </article>
+      `;
+    }).join("")
+    : `<p class="vacio">No hay visitas activas en este momento.</p>`;
+}
+
+$("btnAbrirBus").onclick = () => {
+  $("formBus").reset();
+  $("modalBus").showModal();
+};
+
+$("formBus").onsubmit = async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const payload = {
+    placa: String(fd.get("placa") || "").trim().toUpperCase(),
+    nombre: String(fd.get("nombre") || "").trim() || null,
+    cliente_id: fd.get("cliente_id") ? Number(fd.get("cliente_id")) : null
+  };
+  try {
+    await sb("buses", {
+      method: "POST",
+      headers: { "Prefer": "return=representation" },
+      body: JSON.stringify(payload)
+    });
+    $("modalBus").close();
+    avisar("Bus creado.");
+    await cargarTodo();
+  } catch (err) {
+    avisar(err.message);
+  }
+};
+
+$("buscarBus").oninput = pintar;
+$("btnActualizar").onclick = cargarTodo;
+
+cargarTodo();
+</script>
+</body>
+</html>
