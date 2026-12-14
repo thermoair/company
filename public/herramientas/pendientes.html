@@ -2,972 +2,400 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ThermoAir | Pendientes</title>
-
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
 <style>
-:root {
-    --azul: #203764;
-    --madera: #95613b;
-    --madera2: #704526;
-    --corcho: #b98b5d;
-    --fondo: #edf0f4;
-}
-
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    background: var(--fondo);
-    font-family: 'Segoe UI', Arial, sans-serif;
-    color: #292929;
-}
-
-/* ENCABEZADO */
-
-header {
-    height: 68px;
-    background: var(--azul);
-    color: white;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0 35px;
-    box-shadow: 0 3px 10px #0002;
-}
-
-.marca {
-    font-size: 18px;
-    font-weight: 800;
-    letter-spacing: 1px;
-}
-
-.usuario-area {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    font-size: 13px;
-}
-
-.usuario-area button {
-    background: transparent;
-    color: white;
-    border: 1px solid #ffffff65;
-    border-radius: 6px;
-    padding: 8px 13px;
-    cursor: pointer;
-}
-
-.usuario-area button:hover {
-    background: #ffffff15;
-}
-
-main {
-    max-width: 1500px;
-    margin: auto;
-    padding: 30px;
-}
-
-/* TITULOS */
-
-.titulo-seccion {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 14px;
-}
-
-.titulo-seccion h2 {
-    margin: 0;
-    color: var(--azul);
-    font-size: 19px;
-    font-weight: 700;
-}
-
-.titulo-seccion span {
-    color: #87909c;
-    font-size: 12px;
-}
-
-/* ESCRITORIO */
-
-.escritorio {
-    min-height: 230px;
-    padding: 24px;
-    border: 10px solid var(--madera2);
-    border-radius: 9px;
-
-    background:
-        repeating-linear-gradient(
-            90deg,
-            #00000008 0,
-            #00000008 2px,
-            transparent 2px,
-            transparent 90px
-        ),
-        linear-gradient(120deg, #b17b4d, #875632);
-
-    box-shadow: 0 5px 15px #0003;
-    margin-bottom: 35px;
-    position: relative;
-}
-
-.escritorio::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(130deg, #ffffff0c, transparent 50%);
-}
-
-.contenido-escritorio {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 15px;
-    min-height: 155px;
-}
-
-.escritorio-vacio {
-    grid-column: 1 / -1;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: #ffffffa8;
-    font-size: 13px;
-}
-
-/* TABLON */
-
-.tablon {
-    background:
-        radial-gradient(#0000000c 1px, transparent 1px),
-        linear-gradient(130deg, #c99b6d, #b48759);
-
-    background-size: 13px 13px;
-    border: 11px solid #704526;
-    border-radius: 9px;
-    padding: 20px;
-    box-shadow: 0 6px 16px #0003;
-    margin-bottom: 35px;
-}
-
-.columnas {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 17px;
-}
-
-.columna {
-    min-height: 300px;
-    padding: 15px;
-    border-radius: 7px;
-    background: #0000000d;
-}
-
-.columna h3 {
-    text-align: center;
-    color: #513821;
-    font-size: 13px;
-    letter-spacing: 1px;
-    padding: 5px 0 14px;
-    margin: 0 0 14px;
-    border-bottom: 1px solid #684b2d50;
-}
-
-.lista-notas {
-    display: flex;
-    flex-direction: column;
-    gap: 13px;
-}
-
-.columna-vacia {
-    text-align: center;
-    color: #694d32;
-    font-size: 12px;
-    padding: 25px 5px;
-}
-
-/* NOTAS */
-
-.nota {
-    position: relative;
-    background: #fff9e9;
-    padding: 17px 14px 14px;
-    border-radius: 4px;
-    box-shadow: 0 3px 8px #0002;
-    transform: rotate(-0.4deg);
-    transition: .2s;
-    overflow-wrap: anywhere;
-}
-
-.nota:nth-child(even) {
-    transform: rotate(.5deg);
-}
-
-.nota:hover {
-    transform: rotate(0deg) translateY(-2px);
-    box-shadow: 0 6px 13px #0003;
-}
-
-.nota h4 {
-    margin: 0 0 9px;
-    font-size: 14px;
-    color: #38342d;
-}
-
-.nota p {
-    margin: 0 0 12px;
-    font-size: 12px;
-    line-height: 1.5;
-    color: #6e665b;
-    white-space: pre-wrap;
-}
-
-.nota-autor {
-    font-size: 10px;
-    color: #8c8275;
-    border-top: 1px solid #00000010;
-    padding-top: 9px;
-}
-
-.pin {
-    position: absolute;
-    width: 12px;
-    height: 12px;
-    background: #c83d35;
-    border-radius: 50%;
-    top: 6px;
-    left: calc(50% - 6px);
-    box-shadow: 0 2px 3px #0004;
-}
-
-.nota.personal {
-    cursor: grab;
-}
-
-.nota.personal:active {
-    cursor: grabbing;
-}
-
-.nota.publica {
-    cursor: default;
-}
-
-.zona-destino {
-    outline: 3px dashed #203764;
-    outline-offset: -8px;
-    background-color: #ffffff20;
-}
-
-/* BASURERO */
-
-.basurero {
-    min-height: 115px;
-    padding: 20px;
-    border: 2px dashed #b5bdc8;
-    border-radius: 10px;
-    background: #ffffff75;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
-    transition: .2s;
-}
-
-.basurero.zona-destino {
-    border-color: #bd4646;
-    background: #ffe9e9;
-}
-
-.icono-basura {
-    width: 45px;
-    height: 45px;
-    border-radius: 12px;
-    background: #e6eaf0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 22px;
-}
-
-.basurero-info h3 {
-    margin: 0 0 5px;
-    color: #475467;
-    font-size: 14px;
-}
-
-.basurero-info p {
-    margin: 0;
-    color: #929ba8;
-    font-size: 12px;
-}
-
-.boton-vaciar {
-    margin-left: auto;
-    border: none;
-    background: #e8eaf0;
-    color: #596273;
-    padding: 10px 15px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 12px;
-}
-
-.boton-vaciar:hover {
-    background: #f8dede;
-    color: #a52e2e;
-}
-
-/* MODALES */
-
-.modal-fondo {
-    position: fixed;
-    inset: 0;
-    background: #17243c88;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    padding: 15px;
-}
-
-.modal {
-    background: white;
-    width: 100%;
-    max-width: 400px;
-    padding: 27px;
-    border-radius: 12px;
-    box-shadow: 0 15px 45px #0003;
-}
-
-.modal h3 {
-    margin: 0 0 12px;
-    color: var(--azul);
-    font-size: 18px;
-}
-
-.modal p {
-    color: #697386;
-    font-size: 13px;
-    line-height: 1.6;
-}
-
-.modal-botones {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-top: 25px;
-}
-
-.modal-botones button {
-    padding: 10px 14px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 12px;
-}
-
-.cancelar {
-    background: #edf0f4;
-    color: #536071;
-}
-
-.confirmar {
-    background: #b83c3c;
-    color: white;
-}
-
-@media(max-width: 800px) {
-    main {
-        padding: 18px;
-    }
-
-    .columnas {
-        grid-template-columns: 1fr;
-    }
-
-    .columna {
-        min-height: 160px;
-    }
-
-    header {
-        padding: 0 17px;
-    }
-
-    .usuario-area {
-        gap: 8px;
-    }
-
-    .basurero {
-        flex-wrap: wrap;
-    }
-
-    .boton-vaciar {
-        margin-left: 0;
-    }
-}
+  :root { --azul:#1e355e; --texto:#182235; --muted:#64748b; --borde:#e2e8f0; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:#172b4d; color:var(--texto); font-family:Inter,"Segoe UI",sans-serif; font-size:14px; }
+  .fondo { position:fixed; inset:0; overflow:hidden; background:linear-gradient(135deg,#0b162a 0%,#172b4d 50%,#24406e 100%); }
+  .circulo { position:absolute; border-radius:50%; border:1px solid rgba(255,255,255,.08); }
+  .c1 { width:680px; height:680px; right:-200px; top:-220px; background:radial-gradient(circle,rgba(255,255,255,.03),transparent 70%); }
+  .c2 { width:480px; height:480px; right:-100px; top:-120px; border:1px dashed rgba(255,255,255,.12); }
+  .c3 { width:520px; height:520px; left:-180px; bottom:-180px; background:radial-gradient(circle,rgba(59,130,246,.08),transparent 70%); }
+  .c4 { width:240px; height:240px; left:12%; top:15%; }
+  .c5 { width:310px; height:310px; right:15%; bottom:8%; background:rgba(255,255,255,.015); }
+  .layout { position:relative; z-index:1; width:min(1140px,100%); margin:0 auto; padding:36px 24px 48px; }
+  button,input,textarea,select { font:inherit; color:inherit; }
+  button { cursor:pointer; border:0; background:none; }
+  input,textarea,select { width:100%; padding:10px 12px; border:1px solid var(--borde); border-radius:6px; background:#fff; color:var(--texto); }
+  header { color:#fff; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; padding-bottom:24px; border-bottom:1px solid rgba(255,255,255,.12); }
+  .marca, .acciones { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .logo { width:46px; height:46px; display:grid; place-items:center; border-radius:6px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.22); font:800 18px "Plus Jakarta Sans",sans-serif; }
+  .marca h1 { margin:0; font:800 19px "Plus Jakarta Sans",sans-serif; letter-spacing:1px; }
+  .marca p { margin:2px 0 0; font-size:12.5px; color:rgba(255,255,255,.72); }
+  .btn-top { color:#fff; text-decoration:none; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.22); border-radius:5px; padding:10px 16px; font:600 12.5px "Plus Jakarta Sans",sans-serif; }
+  main { margin-top:28px; display:grid; gap:20px; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .stats div, .caja { background:#fff; border-radius:7px; border-top:4px solid var(--azul); padding:16px 18px; box-shadow:0 18px 36px -12px rgba(0,0,0,.35); }
+  .stats span { display:block; color:var(--muted); font-size:12px; }
+  .stats b { font-size:26px; }
+  h2 { font:700 17px "Plus Jakarta Sans",sans-serif; margin:0; }
+  .fila { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:12px; }
+  .seguimiento > .fila h2 { color:#fff; }
+  .suave { padding:8px 13px; border-radius:5px; background:#eaf0fa; color:var(--azul); font-weight:600; font-size:13px; }
+  .principal { padding:10px 18px; border-radius:5px; background:var(--azul); color:#fff; font-weight:600; }
+  .escribir { display:flex; gap:8px; margin-top:10px; align-items:flex-end; }
+  .escribir textarea { resize:none; height:46px; border-radius:23px; padding:12px 18px; }
+  #enviar { flex:0 0 46px; height:46px; border-radius:50%; background:var(--azul); color:#fff; font-size:19px; }
+  #enviar.grabando { background:#c54b4b; }
+  .tablon { background:#d9bf9a; border:10px solid #a98560; border-radius:14px; padding:14px; display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .zona { min-height:280px; border-radius:10px; padding:8px; background:rgba(255,255,255,.22); }
+  .zona.sobre { outline:3px dashed var(--azul); }
+  .zona h3 { margin:2px 4px 18px; font-size:14px; }
+  .nota { position:relative; padding:22px 14px 12px; margin-bottom:18px; box-shadow:0 6px 12px rgba(60,40,20,.2); transform:rotate(-.7deg); overflow-wrap:anywhere; font-family:"Segoe UI",system-ui,sans-serif; }
+  .nota:nth-of-type(even) { transform:rotate(.8deg); }
+  .nota h4 { margin:0 0 6px; font-size:15px; }
+  .nota p { margin:0 0 8px; white-space:pre-wrap; font-size:13px; }
+  .meta { font-size:12px; color:#48546a; padding-right:28px; }
+  .pin { position:absolute; top:-9px; left:calc(50% - 11px); width:22px; height:22px; border-radius:50%; cursor:grab; touch-action:none; box-shadow:0 3px 5px rgba(0,0,0,.35), inset 3px 3px 5px rgba(255,255,255,.45); }
+  .lapiz { position:absolute; right:8px; bottom:8px; font-size:16px; }
+  .fantasma { position:fixed; pointer-events:none; z-index:50; opacity:.9; }
+  #tablero, #papelera { background:#fff; min-height:220px; }
+  #publico, #basura { display:flex; flex-wrap:wrap; gap:16px; padding-top:10px; }
+  #publico .nota, #basura .nota { width:210px; margin:0; }
+  dialog { border:0; border-radius:12px; padding:22px; width:min(430px,94vw); box-shadow:0 20px 60px rgba(0,0,0,.3); }
+  dialog::backdrop { background:rgba(20,30,50,.45); }
+  dialog label { display:block; font-size:12px; font-weight:600; margin:10px 0 4px; }
+  .dos { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .colores { display:flex; gap:8px; flex-wrap:wrap; }
+  .colores input { appearance:none; width:30px; height:30px; border-radius:50%; padding:0; background:var(--c); }
+  .colores input:checked { border:3px solid var(--azul); }
+  #aviso { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--texto); color:#fff; padding:10px 16px; border-radius:8px; z-index:60; }
+  @media (max-width:800px) { .tablon { grid-template-columns:1fr; } .zona { min-height:130px; } .layout { padding:24px 14px 36px; } .stats { grid-template-columns:repeat(2,1fr); } }
 </style>
 </head>
-
 <body>
-
+<div class="fondo"><div class="circulo c1"></div><div class="circulo c2"></div><div class="circulo c3"></div><div class="circulo c4"></div><div class="circulo c5"></div></div>
+<div class="layout">
 <header>
-    <div class="marca">THERMOAIR TASKS</div>
-
-    <div class="usuario-area">
-        <span id="nombreUsuario">Colaborador</span>
-        <button onclick="cerrarSesion()">Cerrar sesión</button>
-    </div>
+  <div class="marca"><div class="logo">TA</div><div><h1>ThermoAir</h1><p>Pendientes</p></div></div>
+  <div class="acciones"><span id="quien"></span><a class="btn-top" href="/inicio.html">Inicio</a><button class="btn-top" id="salir">Cerrar sesión</button></div>
 </header>
-
 <main>
+  <section class="stats">
+    <div><span>Total de pendientes</span><b id="sTotal">0</b></div>
+    <div><span>Pendientes</span><b id="s-pendiente">0</b></div>
+    <div><span>En proceso</span><b id="s-en-proceso">0</b></div>
+    <div><span>Completadas</span><b id="s-completada">0</b></div>
+  </section>
 
-    <!-- ESCRITORIO PERSONAL -->
-
-    <div class="titulo-seccion">
-        <h2>Mi escritorio</h2>
-        <span>Tu espacio personal</span>
+  <section class="caja">
+    <div class="fila"><h2>✦ Tu asistente</h2><button class="suave" id="nuevaCat">Mis categorías</button></div>
+    <div class="escribir">
+      <textarea id="texto" maxlength="1200" placeholder="Escribe o habla: «el jueves de la otra semana entrego el proyecto»"></textarea>
+      <button id="enviar" aria-label="Grabar voz">🎤</button>
     </div>
+  </section>
 
-    <section class="escritorio">
+  <section class="caja zona" id="tablero" data-zona="tablero">
+    <div class="fila"><h2>📌 Tablero público</h2></div>
+    <div id="publico"></div>
+  </section>
 
-        <div id="escritorio" class="contenido-escritorio">
-            <div class="escritorio-vacio">
-                Tu escritorio está vacío.
-            </div>
-        </div>
-
-    </section>
-
-
-    <!-- TABLON PUBLICO -->
-
-    <div class="titulo-seccion">
-        <h2>Tablón ThermoAir</h2>
-        <span>Visible para todos los colaboradores</span>
+  <section class="seguimiento">
+    <div class="fila">
+      <h2>Seguimiento</h2>
+      <select id="filtro" style="width:auto">
+        <option value="todas">Todos los pendientes</option>
+        <option value="mias">Mis pendientes</option>
+        <option value="urgentes">Prioridad alta o urgente</option>
+      </select>
     </div>
-
-    <section class="tablon">
-
-        <div class="columnas">
-
-            <div class="columna">
-                <h3>PENDIENTES</h3>
-                <div id="pendientes" class="lista-notas">
-                    <div class="columna-vacia">Sin pendientes.</div>
-                </div>
-            </div>
-
-            <div class="columna">
-                <h3>EN PROCESO</h3>
-                <div id="proceso" class="lista-notas">
-                    <div class="columna-vacia">Sin actividades en proceso.</div>
-                </div>
-            </div>
-
-            <div class="columna">
-                <h3>COMPLETADAS</h3>
-                <div id="completadas" class="lista-notas">
-                    <div class="columna-vacia">Sin actividades completadas.</div>
-                </div>
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- PAPELERA -->
-
-    <div class="titulo-seccion">
-        <h2>Papelera</h2>
-        <span>Elementos eliminados</span>
+    <div class="tablon">
+      <div class="zona" data-zona="pendiente"><h3>Pendientes</h3><div></div></div>
+      <div class="zona" data-zona="en-proceso"><h3>En proceso</h3><div></div></div>
+      <div class="zona" data-zona="completada"><h3>Completadas</h3><div></div></div>
     </div>
+  </section>
 
-    <section class="basurero" id="basurero">
-
-        <div class="icono-basura">🗑</div>
-
-        <div class="basurero-info">
-            <h3>Basurero</h3>
-            <p id="textoBasura">Arrastra aquí una nota personal para eliminarla.</p>
-        </div>
-
-        <button class="boton-vaciar" onclick="abrirModal()">
-            Vaciar papelera
-        </button>
-
-    </section>
-
+  <section class="caja zona" id="papelera" data-zona="papelera">
+    <div class="fila"><h2>🗑️ Papelera (se borra a los 3 días)</h2><button class="suave" id="vaciar">Vaciar papelera</button></div>
+    <div id="basura"></div>
+  </section>
 </main>
-
-
-<!-- MODAL PARA VACIAR PAPELERA -->
-
-<div class="modal-fondo" id="modalVaciar">
-
-    <div class="modal">
-
-        <h3>¿Vaciar papelera?</h3>
-
-        <p>
-            Esta acción eliminará permanentemente los elementos que se
-            encuentren en la papelera. No podrás recuperarlos después.
-        </p>
-
-        <div class="modal-botones">
-
-            <button class="cancelar" onclick="cerrarModal()">
-                Cancelar
-            </button>
-
-            <button class="confirmar" onclick="vaciarPapelera()">
-                Sí, vaciar papelera
-            </button>
-
-        </div>
-
-    </div>
-
 </div>
 
+<dialog id="editor">
+  <form method="dialog" id="formTarea">
+    <h2>Editar pendiente</h2>
+    <label>Título del pendiente</label><input name="titulo" maxlength="140" required>
+    <label>Descripción</label><textarea name="descripcion" maxlength="1000" rows="3"></textarea>
+    <label>Responsable</label><input name="responsable" maxlength="80">
+    <label>Categoría</label><select name="categoriaId"></select>
+    <label>Prioridad</label>
+    <select name="prioridad"><option value="baja">Baja</option><option value="media">Media</option><option value="alta">Alta</option><option value="urgente">Urgente</option></select>
+    <div class="dos">
+      <div><label>Fecha límite</label><input name="fecha" type="date"></div>
+      <div><label>Hora (opcional)</label><input name="hora" type="time"></div>
+    </div>
+    <div class="fila" style="margin:16px 0 0"><button class="suave" value="no" formnovalidate>Cancelar</button><button class="principal" value="si">Guardar cambios</button></div>
+  </form>
+</dialog>
+
+<dialog id="categorias">
+  <form id="formCat">
+    <h2>Mis categorías</h2>
+    <div id="listaCat"></div>
+    <label>Título</label><input name="titulo" maxlength="60" required>
+    <label>Descripción (ayuda a la IA a elegirla)</label><textarea name="descripcion" maxlength="300" rows="2"></textarea>
+    <label>Color</label><div class="colores" id="colores"></div>
+    <div class="fila" style="margin:16px 0 0"><button type="button" class="suave" onclick="this.closest('dialog').close()">Cerrar</button><button class="principal">Crear categoría</button></div>
+  </form>
+</dialog>
+
+<dialog id="confirmar">
+  <form method="dialog">
+    <h2>Confirmar eliminación</h2>
+    <p id="pregunta"></p>
+    <div class="fila" style="margin:0"><button class="suave" value="no">Cancelar</button><button class="principal" value="si" style="background:#b91c1c">Eliminar</button></div>
+  </form>
+</dialog>
+<div id="aviso" hidden></div>
 
 <script>
+const $ = (id) => document.getElementById(id);
+// color de la nota : color del pin
+const PINES = { "#DBEAFE":"#3B82F6", "#DCFCE7":"#22C55E", "#FEF9C3":"#EAB308", "#FFEDD5":"#F97316", "#FFE4E6":"#F43F5E", "#F3E8FF":"#A855F7", "#CFFAFE":"#06B6D4", "#F1F5F9":"#64748B", "#FFFFFF":"#94A3B8" };
+let datos = { tareas:[], categorias:[] };
+let editando = null;
+let sesion = "";
 
-/*
-    ENDPOINTS QUE DEBE IMPLEMENTAR SERVER.JS:
+const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c]);
+const mio = (nombre) => nombre.toLowerCase() === sesion.toLowerCase();
 
-    GET    /api/sesion
-    POST   /api/logout
-    GET    /api/escritorio
-    GET    /api/tablon
-    GET    /api/papelera
-    POST   /api/escritorio
-    POST   /api/tablon/publicar/:id
-    DELETE /api/escritorio/:id
-    DELETE /api/papelera/vaciar
-
-    Los objetos de las notas deben incluir:
-    id, titulo, descripcion, estado, nombre_autor.
-*/
-
-
-let notasPersonales = [];
-let notasPublicas = [];
-let notasPapelera = [];
-
-
-/* VERIFICAR SESIÓN */
-
-async function verificarSesion() {
-
-    try {
-
-        const respuesta = await fetch("/api/sesion", {
-            credentials: "same-origin"
-        });
-
-        if (!respuesta.ok) {
-            window.location.href = "/index.html";
-            return;
-        }
-
-        const datos = await respuesta.json();
-
-        if (!datos.autenticado) {
-            window.location.href = "/index.html";
-            return;
-        }
-
-        document.getElementById("nombreUsuario").textContent =
-            datos.nombre || "Colaborador";
-
-        await cargarTodo();
-
-    } catch (error) {
-
-        window.location.href = "/index.html";
-
-    }
-
+function avisar(t) {
+  $("aviso").textContent = t;
+  $("aviso").hidden = false;
+  clearTimeout(avisar.t);
+  avisar.t = setTimeout(() => $("aviso").hidden = true, 4000);
 }
 
-
-/* CARGAR INFORMACIÓN */
-
-async function cargarTodo() {
-
-    await Promise.all([
-        cargarEscritorio(),
-        cargarTablon(),
-        cargarPapelera()
-    ]);
-
+function confirmar(texto) {
+  const d = $("confirmar");
+  $("pregunta").textContent = texto;
+  d.returnValue = "";
+  d.showModal();
+  return new Promise((ok) => d.addEventListener("close", () => ok(d.returnValue === "si"), { once:true }));
 }
 
-
-/* ESCRITORIO */
-
-async function cargarEscritorio() {
-
-    const respuesta = await fetch("/api/escritorio", {
-        credentials: "same-origin"
-    });
-
-    if (!respuesta.ok) return;
-
-    notasPersonales = await respuesta.json();
-
-    pintarEscritorio();
-
+async function api(url, method = "GET", body) {
+  const r = await fetch("/api" + url, { method, headers:{ "Content-Type":"application/json" }, body: body && JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) location.href = "/index.html";
+  if (!r.ok) throw new Error(d.error || "Error en el servidor.");
+  return d;
 }
 
-
-function pintarEscritorio() {
-
-    const contenedor = document.getElementById("escritorio");
-
-    contenedor.replaceChildren();
-
-    if (!notasPersonales.length) {
-
-        const vacio = document.createElement("div");
-        vacio.className = "escritorio-vacio";
-        vacio.textContent = "Tu escritorio está vacío.";
-
-        contenedor.appendChild(vacio);
-
-        return;
-
-    }
-
-    notasPersonales.forEach(nota => {
-
-        const tarjeta = crearNota(nota, true);
-
-        tarjeta.draggable = true;
-
-        tarjeta.addEventListener("dragstart", e => {
-
-            e.dataTransfer.setData("text/plain", String(nota.id));
-            e.dataTransfer.effectAllowed = "move";
-
-        });
-
-        contenedor.appendChild(tarjeta);
-
-    });
-
+async function cargar() {
+  try {
+    datos = await api("/datos");
+    sesion = datos.yo;
+    $("quien").textContent = sesion;
+    pintar();
+  } catch (e) { avisar(e.message); }
 }
 
-
-/* TABLÓN PÚBLICO */
-
-async function cargarTablon() {
-
-    const respuesta = await fetch("/api/tablon", {
-        credentials: "same-origin"
-    });
-
-    if (!respuesta.ok) return;
-
-    notasPublicas = await respuesta.json();
-
-    pintarTablon();
-
+async function accion(url, method, body) {
+  try { await api(url, method, body); } catch (e) { avisar(e.message); }
+  await cargar();
 }
 
-
-function pintarTablon() {
-
-    pintarColumna(
-        "pendientes",
-        notasPublicas.filter(n => n.estado === "pendiente")
-    );
-
-    pintarColumna(
-        "proceso",
-        notasPublicas.filter(n => n.estado === "en-proceso")
-    );
-
-    pintarColumna(
-        "completadas",
-        notasPublicas.filter(n => n.estado === "completada")
-    );
-
+function fechaBonita(t) {
+  if (!t.fecha) return "";
+  const f = new Date(t.fecha + "T12:00").toLocaleDateString("es-CO", { weekday:"short", day:"numeric", month:"short" });
+  return `📅 ${f}${t.hora ? " · " + t.hora : ""}`;
 }
 
-
-function pintarColumna(id, notas) {
-
-    const contenedor = document.getElementById(id);
-
-    contenedor.replaceChildren();
-
-    if (!notas.length) {
-
-        const vacio = document.createElement("div");
-        vacio.className = "columna-vacia";
-        vacio.textContent = "No hay notas aquí.";
-
-        contenedor.appendChild(vacio);
-
-        return;
-
-    }
-
-    notas.forEach(nota => {
-
-        // Las notas públicas nunca son arrastrables.
-        contenedor.appendChild(crearNota(nota, false));
-
-    });
-
+function nota(t) {
+  const cat = datos.categorias.find(c => c.id === t.categoriaId);
+  const color = cat ? cat.color : "#FFFFFF";
+  const botones = !t.mia ? "" : t.eliminada
+    ? `<button class="suave" data-restaurar="${t.id}">Restaurar</button> <button class="suave" data-borrar="${t.id}">Borrar</button>`
+    : `<button class="lapiz" data-editar="${t.id}" aria-label="Editar">✏️</button>`;
+  return `<article class="nota" style="background:${color}" data-id="${t.id}">
+    ${t.mia ? `<span class="pin" style="background-color:${PINES[color]}" title="Arrastrar"></span>` : ""}
+    <h4>${esc(t.titulo)}</h4>
+    ${t.descripcion ? `<p>${esc(t.descripcion)}</p>` : ""}
+    <div class="meta">${[fechaBonita(t), "Prioridad " + t.prioridad, esc(t.responsable), cat && esc(cat.titulo)].filter(Boolean).join("<br>")}</div>
+    ${botones}</article>`;
 }
 
-
-/* CREAR TARJETAS */
-
-function crearNota(nota, personal) {
-
-    const tarjeta = document.createElement("article");
-
-    tarjeta.className = personal
-        ? "nota personal"
-        : "nota publica";
-
-    if (personal) {
-
-        const pin = document.createElement("div");
-        pin.className = "pin";
-
-        tarjeta.appendChild(pin);
-
-    }
-
-    const titulo = document.createElement("h4");
-    titulo.textContent = nota.titulo || "Sin título";
-
-    const descripcion = document.createElement("p");
-    descripcion.textContent = nota.descripcion || "";
-
-    const autor = document.createElement("div");
-    autor.className = "nota-autor";
-
-    autor.textContent = nota.nombre_autor || "Colaborador";
-
-    tarjeta.append(titulo, descripcion, autor);
-
-    return tarjeta;
-
+function pintar() {
+  const vivas = datos.tareas.filter(t => !t.eliminada);
+  const propias = vivas.filter(t => !t.publica);
+  const filtro = $("filtro").value;
+  const pasa = (t) => filtro === "mias" ? mio(t.responsable) : filtro === "urgentes" ? ["alta","urgente"].includes(t.prioridad) : true;
+  $("sTotal").textContent = propias.length;
+  for (const estado of ["pendiente","en-proceso","completada"]) {
+    const lista = propias.filter(t => t.estado === estado);
+    $("s-" + estado).textContent = lista.length;
+    document.querySelector(`[data-zona="${estado}"] div`).innerHTML = lista.filter(pasa).map(nota).join("");
+  }
+  $("publico").innerHTML = vivas.filter(t => t.publica).map(nota).join("") || "Arrastra aquí los pendientes que todos deban ver.";
+  $("basura").innerHTML = datos.tareas.filter(t => t.eliminada).map(nota).join("") || "Arrastra aquí las notas que ya no necesites.";
+  $("listaCat").innerHTML = datos.categorias.filter(c => c.mia).map(c =>
+    `<div class="fila" style="background:${c.color};padding:8px 12px;border-radius:10px"><span><b>${esc(c.titulo)}</b><br>${esc(c.descripcion)}</span><button type="button" data-borrarcat="${c.id}" aria-label="Eliminar categoría">×</button></div>`).join("");
 }
 
-
-/* ARRASTRAR NOTAS AL TABLÓN */
-
-document.querySelectorAll(".columna").forEach(columna => {
-
-    columna.addEventListener("dragover", e => {
-
-        e.preventDefault();
-        columna.classList.add("zona-destino");
-
-    });
-
-    columna.addEventListener("dragleave", () => {
-
-        columna.classList.remove("zona-destino");
-
-    });
-
-    columna.addEventListener("drop", async e => {
-
-        e.preventDefault();
-
-        columna.classList.remove("zona-destino");
-
-        const id = e.dataTransfer.getData("text/plain");
-
-        if (!id) return;
-
-        await publicarNota(id);
-
-    });
-
+// Arrastre desde el pin (ratón y pantalla táctil)
+document.addEventListener("pointerdown", (e) => {
+  const pin = e.target.closest(".pin");
+  if (!pin) return;
+  e.preventDefault();
+  const original = pin.closest(".nota");
+  const caja = original.getBoundingClientRect();
+  const copia = original.cloneNode(true);
+  copia.classList.add("fantasma");
+  copia.style.width = caja.width + "px";
+  copia.style.margin = 0;
+  document.body.append(copia);
+  const zonaEn = (ev) => document.elementFromPoint(ev.clientX, ev.clientY)?.closest("[data-zona]");
+  const mover = (ev) => {
+    copia.style.left = ev.clientX - caja.width / 2 + "px";
+    copia.style.top = ev.clientY - 10 + "px";
+    document.querySelectorAll("[data-zona]").forEach(z => z.classList.toggle("sobre", z === zonaEn(ev)));
+    if (ev.clientY > innerHeight - 60) scrollBy(0, 15);
+    if (ev.clientY < 60) scrollBy(0, -15);
+  };
+  const soltar = (ev) => {
+    removeEventListener("pointermove", mover);
+    removeEventListener("pointerup", soltar);
+    removeEventListener("pointercancel", soltar);
+    const zona = ev.type === "pointerup" && zonaEn(ev);
+    copia.remove();
+    document.querySelectorAll(".sobre").forEach(z => z.classList.remove("sobre"));
+    if (!zona) return;
+    const z = zona.dataset.zona;
+    accion("/tareas/" + original.dataset.id, "PATCH",
+      z === "papelera" ? { papelera:true } :
+      z === "tablero" ? { publica:true, papelera:false } :
+      { publica:false, estado:z, papelera:false });
+  };
+  mover(e);
+  addEventListener("pointermove", mover);
+  addEventListener("pointerup", soltar);
+  addEventListener("pointercancel", soltar);
 });
 
-
-async function publicarNota(id) {
-
-    try {
-
-        const respuesta = await fetch(
-            `/api/tablon/publicar/${encodeURIComponent(id)}`,
-            {
-                method: "POST",
-                credentials: "same-origin"
-            }
-        );
-
-        if (!respuesta.ok) {
-
-            alert("No se pudo publicar la nota.");
-
-            return;
-
-        }
-
-        await cargarTodo();
-
-    } catch (error) {
-
-        console.error(error);
-
-    }
-
+function opcionesCategoria() {
+  $("formTarea").elements.categoriaId.innerHTML = '<option value="">Sin categoría (blanca)</option>' +
+    datos.categorias.filter(c => c.mia).map(c => `<option value="${c.id}">${esc(c.titulo)}</option>`).join("");
 }
 
+document.addEventListener("click", async (e) => {
+  const d = e.target.closest("button")?.dataset;
+  if (!d) return;
+  if (d.restaurar) accion("/tareas/" + d.restaurar, "PATCH", { papelera:false });
+  if (d.borrar && await confirmar("Este pendiente se borrará definitivamente.")) accion("/papelera/" + d.borrar, "DELETE");
+  if (d.borrarcat && await confirmar("Se eliminará esta categoría.")) accion("/categorias/" + d.borrarcat, "DELETE");
+  if (d.editar) {
+    editando = datos.tareas.find(t => t.id === d.editar);
+    const f = $("formTarea");
+    opcionesCategoria();
+    for (const campo of ["titulo","descripcion","responsable","categoriaId","prioridad","fecha","hora"]) f.elements[campo].value = editando[campo] ?? "";
+    $("editor").returnValue = "";
+    $("editor").showModal();
+  }
+});
 
-/* ARRASTRAR AL BASURERO */
+$("editor").addEventListener("close", () => {
+  if ($("editor").returnValue === "si") accion("/tareas/" + editando.id, "PATCH", Object.fromEntries(new FormData($("formTarea"))));
+});
 
-const basurero = document.getElementById("basurero");
+$("vaciar").onclick = async () => {
+  if (await confirmar("Se borrarán definitivamente todos tus pendientes de la papelera.")) accion("/papelera", "DELETE");
+};
+$("salir").onclick = async () => { await fetch("/api/logout", { method:"POST" }); location.href = "/index.html"; };
+$("filtro").onchange = pintar;
 
-basurero.addEventListener("dragover", e => {
+$("colores").innerHTML = Object.keys(PINES).slice(0, 8).map((c, i) =>
+  `<input type="radio" name="color" value="${c}" style="--c:${c}" aria-label="Color ${i + 1}" ${i ? "" : "checked"}>`).join("");
+$("nuevaCat").onclick = () => $("categorias").showModal();
+$("formCat").onsubmit = async (e) => {
+  e.preventDefault();
+  await accion("/categorias", "POST", Object.fromEntries(new FormData(e.target)));
+  e.target.reset();
+};
 
+// Micrófono o enviar, como en WhatsApp
+const Voz = window.SpeechRecognition || window.webkitSpeechRecognition;
+let voz = null;
+let escuchando = false;
+
+function boton() {
+  const hay = $("texto").value.trim();
+  $("enviar").textContent = voz ? "⏹" : hay ? "➤" : "🎤";
+  $("enviar").setAttribute("aria-label", voz ? "Detener" : hay ? "Enviar" : "Grabar voz");
+  $("enviar").classList.toggle("grabando", Boolean(voz));
+}
+
+async function enviar() {
+  const texto = $("texto").value.trim();
+  if (!texto) return;
+  $("enviar").disabled = true;
+  $("texto").value = "";
+  boton();
+  avisar("Creando el pendiente…");
+  try {
+    const r = await api("/chat", "POST", { texto });
+    avisar(r.respuesta);
+    await cargar();
+  } catch (e) {
+    $("texto").value = texto; // no se pierde lo escrito
+    avisar(e.message);
+  }
+  $("enviar").disabled = false;
+  boton();
+}
+
+// El micrófono solo se apaga cuando tú lo detienes.
+function escuchar() {
+  const previo = $("texto").value.trim();
+  voz = new Voz();
+  voz.lang = "es-CO";
+  voz.continuous = true;
+  voz.interimResults = true;
+  voz.onresult = (e) => {
+    const dicho = [...e.results].map(r => r[0].transcript.trim()).join(" ");
+    $("texto").value = [previo, dicho].filter(Boolean).join(" ");
+  };
+  voz.onerror = (e) => {
+    if (["no-speech", "aborted"].includes(e.error)) return;
+    escuchando = false;
+    avisar("El micrófono falló (" + e.error + "). Revisa el permiso o la conexión.");
+  };
+  voz.onend = () => {
+    if (escuchando) return escuchar();
+    voz = null;
+    boton();
+  };
+  voz.start();
+  boton();
+}
+
+function dictar() {
+  if (!Voz) return avisar("Este navegador no permite dictado. Prueba en Chrome o Edge.");
+  escuchando = true;
+  escuchar();
+}
+
+function detener() {
+  escuchando = false;
+  voz.stop();
+}
+
+$("enviar").onclick = () => voz ? detener() : $("texto").value.trim() ? enviar() : dictar();
+$("texto").oninput = boton;
+$("texto").onkeydown = (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
     e.preventDefault();
-    basurero.classList.add("zona-destino");
+    if (!$("enviar").disabled && !voz) enviar();
+  }
+};
 
-});
-
-basurero.addEventListener("dragleave", () => {
-
-    basurero.classList.remove("zona-destino");
-
-});
-
-basurero.addEventListener("drop", async e => {
-
-    e.preventDefault();
-
-    basurero.classList.remove("zona-destino");
-
-    const id = e.dataTransfer.getData("text/plain");
-
-    if (!id) return;
-
-    try {
-
-        const respuesta = await fetch(
-            `/api/escritorio/${encodeURIComponent(id)}`,
-            {
-                method: "DELETE",
-                credentials: "same-origin"
-            }
-        );
-
-        if (!respuesta.ok) {
-            alert("No se pudo enviar la nota a la papelera.");
-            return;
-        }
-
-        await cargarTodo();
-
-    } catch (error) {
-
-        console.error(error);
-
-    }
-
-});
-
-
-/* PAPELERA */
-
-async function cargarPapelera() {
-
-    const respuesta = await fetch("/api/papelera", {
-        credentials: "same-origin"
-    });
-
-    if (!respuesta.ok) return;
-
-    notasPapelera = await respuesta.json();
-
-    document.getElementById("textoBasura").textContent =
-        notasPapelera.length
-        ? `${notasPapelera.length} elemento(s) en la papelera.`
-        : "La papelera está vacía.";
-
-}
-
-
-/* MODAL */
-
-function abrirModal() {
-
-    document.getElementById("modalVaciar").style.display = "flex";
-
-}
-
-function cerrarModal() {
-
-    document.getElementById("modalVaciar").style.display = "none";
-
-}
-
-
-/* VACIAR PAPELERA */
-
-async function vaciarPapelera() {
-
-    try {
-
-        const respuesta = await fetch("/api/papelera/vaciar", {
-            method: "DELETE",
-            credentials: "same-origin"
-        });
-
-        if (!respuesta.ok) {
-            alert("No se pudo vaciar la papelera.");
-            return;
-        }
-
-        cerrarModal();
-
-        await cargarPapelera();
-
-    } catch (error) {
-
-        console.error(error);
-
-    }
-
-}
-
-
-/* CERRAR SESIÓN */
-
-async function cerrarSesion() {
-
-    await fetch("/api/logout", {
-        method: "POST",
-        credentials: "same-origin"
-    });
-
-    window.location.href = "/index.html";
-
-}
-
-
-/* INICIAR */
-
-verificarSesion();
-
+cargar();
 </script>
-
 </body>
 </html>
