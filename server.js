@@ -125,7 +125,16 @@ app.post("/api/logout", (req, res) => {
   res.json({ correcto: true });
 });
 
+// Dice qué tipo de clave está usando el servidor, sin mostrarla
+function tipoClave(k = "") {
+  if (k.startsWith("sb_")) return k.split("_").slice(0, 2).join("_");
+  try { return JSON.parse(Buffer.from(k.split(".")[1], "base64url")).role; }
+  catch { return "clave no reconocida"; }
+}
+console.log("Tipo de clave Supabase:", tipoClave(SUPABASE_KEY));
+
 app.get("/api/estado", (req, res) => res.json({
+  tipoClave: tipoClave(SUPABASE_KEY),
   geminiConfigurado: Boolean(process.env.GEMINI_API_KEY),
   supabaseConfigurado: Boolean(supabase)
 }));
