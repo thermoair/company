@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThermoAir | Inicio</title>
+
+<!-- Tipografías corporativas modernas -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --azul-oscuro: #0f1e38;
+    --azul: #1e355e;
+    --azul-hover: #2a487c;
+    --acento: #3b82f6;
+    --texto-principal: #1e293b;
+    --texto-secundario: #64748b;
+    --borde: #e2e8f0;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--texto-principal);
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+}
+
+/* Fondo corporativo con capas geométricas (igual al index) */
+.fondo {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #0b162a 0%, #172b4d 50%, #24406e 100%);
+    overflow: hidden;
+    z-index: 0;
+}
+
+.circulo {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.c1 {
+    width: 680px;
+    height: 680px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, transparent 70%);
+    right: -200px;
+    top: -220px;
+}
+
+.c2 {
+    width: 480px;
+    height: 480px;
+    border: 1px dashed rgba(255, 255, 255, 0.12);
+    right: -100px;
+    top: -120px;
+}
+
+.c3 {
+    width: 520px;
+    height: 520px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
+    left: -180px;
+    bottom: -180px;
+}
+
+.c4 {
+    width: 240px;
+    height: 240px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    left: 10%;
+    top: 18%;
+}
+
+.c5 {
+    width: 310px;
+    height: 310px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.015);
+    right: 12%;
+    bottom: 8%;
+}
+
+/* Barra superior translúcida */
+header {
+    position: relative;
+    z-index: 1;
+    height: 74px;
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(11, 22, 42, 0.45);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.marca-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.logo-mini {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--azul), var(--azul-oscuro));
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.marca-texto {
+    display: flex;
+    flex-direction: column;
+}
+
+.marca-texto strong {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+}
+
+.marca-texto span {
+    color: #94a3b8;
+    font-size: 11.5px;
+}
+
+.usuario-area {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.usuario-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 500;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 7px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.punto-estado {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+}
+
+.btn-salir {
+    background: transparent;
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 7px;
+    padding: 8px 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-salir:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.4);
+    color: #ffffff;
+}
+
+/* Contenido principal */
+main {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 50px 28px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.encabezado-panel {
+    margin-bottom: 34px;
+}
+
+.encabezado-panel h1 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #ffffff;
+    font-size: 28px;
+    font-weight: 800;
+    margin: 0 0 8px;
+    letter-spacing: -0.3px;
+}
+
+.encabezado-panel p {
+    color: #cbd5e1;
+    font-size: 14.5px;
+    margin: 0;
+}
+
+/* Cuadrícula de módulos */
+.grid-modulos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 22px;
+}
+
+.tarjeta-modulo {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-decoration: none;
+    background: #ffffff;
+    border-radius: 12px;
+    border-top: 4px solid var(--azul);
+    padding: 26px 26px 22px;
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.4);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.tarjeta-modulo:hover {
+    transform: translateY(-4px);
+    border-top-color: var(--acento);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+}
+
+.modulo-superior {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.icono-modulo {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    color: var(--azul);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.22s ease, color 0.22s ease;
+}
+
+.tarjeta-modulo:hover .icono-modulo {
+    background: var(--azul);
+    color: #ffffff;
+}
+
+.icono-modulo svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 1.9;
+}
+
+.flecha {
+    color: #94a3b8;
+    font-size: 18px;
+    font-weight: 600;
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.tarjeta-modulo:hover .flecha {
+    color: var(--azul);
+    transform: translateX(4px);
+}
+
+.tarjeta-modulo h2 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--azul-oscuro);
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 6px;
+}
+
+.tarjeta-modulo p {
+    color: var(--texto-secundario);
+    font-size: 13.5px;
+    line-height: 1.5;
+    margin: 0 0 18px;
+}
+
+.modulo-pie {
+    padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--azul);
+}
+
+footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 20px;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 12px;
+}
+
+@media (max-width: 640px) {
+    header {
+        padding: 0 20px;
+    }
+
+    .marca-texto span {
+        display: none;
+    }
+
+    main {
+        padding: 32px 20px;
+    }
+
+    .encabezado-panel h1 {
+        font-size: 23px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="fondo">
+    <div class="circulo c1"></div>
+    <div class="circulo c2"></div>
+    <div class="circulo c3"></div>
+    <div class="circulo c4"></div>
+    <div class="circulo c5"></div>
+</div>
+
+<header>
+    <div class="marca-header">
+        <div class="logo-mini">TA</div>
+        <div class="marca-texto">
+            <strong>THERMOAIR</strong>
+            <span>Plataforma de Operaciones</span>
+        </div>
+    </div>
+
+    <div class="usuario-area">
+        <div class="usuario-badge">
+            <span class="punto-estado"></span>
+            <span id="nombreUsuario">Colaborador</span>
+        </div>
+        <button class="btn-salir" onclick="cerrarSesion()">Cerrar sesión</button>
+    </div>
+</header>
+
+<main>
+    <div class="encabezado-panel">
+        <h1>Panel Principal</h1>
+        <p>Selecciona el módulo operativo al que deseas ingresar.</p>
+    </div>
+
+    <section class="grid-modulos">
+
+        <!-- PRODUCTOS -->
+        <a href="herramientas/productos.html" class="tarjeta-modulo">
+            <div>
+                <div class="modulo-superior">
+                    <div class="icono-modulo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                        </svg>
+                    </div>
+                    <span class="flecha">→</span>
+                </div>
+                <h2>Productos</h2>
+                <p>Catálogo de repuestos, referencias, precios y especificaciones técnicas.</p>
+            </div>
+            <div class="modulo-pie">Abrir módulo</div>
+        </a>
+
+        <!-- BUSES -->
+        <a href="herramientas/buses.html" class="tarjeta-modulo">
+            <div>
+                <div class="modulo-superior">
+                    <div class="icono-modulo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <rect x="4" y="3" width="16" height="15" rx="2"/>
+                            <path stroke-linecap="round" d="M4 11h16M8 18v3m8-3v3M7.5 14.5h.01M16.5 14.5h.01"/>
+                        </svg>
+                    </div>
+                    <span class="flecha">→</span>
+                </div>
+                <h2>Buses</h2>
+                <p>Gestión de flotas, historial de mantenimiento y equipos de climatización.</p>
+            </div>
+            <div class="modulo-pie">Abrir módulo</div>
+        </a>
+
+        <!-- ALMACÉN -->
+        <a href="herramientas/almacen.html" class="tarjeta-modulo">
+            <div>
+                <div class="modulo-superior">
+                    <div class="icono-modulo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
+                        </svg>
+                    </div>
+                    <span class="flecha">→</span>
+                </div>
+                <h2>Almacén</h2>
+                <p>Control de existencias, entradas, salidas y movimientos de inventario.</p>
+            </div>
+            <div class="modulo-pie">Abrir módulo</div>
+        </a>
+
+        <!-- FACTURACIÓN -->
+        <a href="herramientas/facturacion.html" class="tarjeta-modulo">
+            <div>
+                <div class="modulo-superior">
+                    <div class="icono-modulo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                    </div>
+                    <span class="flecha">→</span>
+                </div>
+                <h2>Facturación</h2>
+                <p>Emisión, consulta y seguimiento de facturas y documentos comerciales.</p>
+            </div>
+            <div class="modulo-pie">Abrir módulo</div>
+        </a>
+
+        <!-- REPORTES -->
+        <a href="herramientas/reportes.html" class="tarjeta-modulo">
+            <div>
+                <div class="modulo-superior">
+                    <div class="icono-modulo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                    </div>
+                    <span class="flecha">→</span>
+                </div>
+                <h2>Reportes</h2>
+                <p>Indicadores operativos, resúmenes financieros y exportación de datos.</p>
+            </div>
+            <div class="modulo-pie">Abrir módulo</div>
+        </a>
+
+    </section>
+</main>
+
+<footer>
+    ThermoAir S.A.S. • Plataforma de Operaciones
+</footer>
+
+<script>
+async function verificarSesion() {
+    try {
+        const respuesta = await fetch("/api/sesion", {
+            credentials: "same-origin"
+        });
+
+        if (!respuesta.ok) {
+            window.location.href = "index.html";
+            return;
+        }
+
+        const datos = await respuesta.json();
+
+        if (!datos.autenticado) {
+            window.location.href = "index.html";
+            return;
+        }
+
+        document.getElementById("nombreUsuario").textContent =
+            datos.nombre || "Colaborador";
+
+    } catch (error) {
+        window.location.href = "index.html";
+    }
+}
+
+async function cerrarSesion() {
+    await fetch("/api/logout", {
+        method: "POST",
+        credentials: "same-origin"
+    });
+
+    window.location.href = "index.html";
+}
+
+verificarSesion();
+</script>
+
+</body>
+</html>
