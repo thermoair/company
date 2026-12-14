@@ -13,11 +13,11 @@ const TABLAS = { e: "escritorio", t: "tablon" };
 const DUENO = { e: "usuario_id", t: "creado_por" };
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const SUPABASE_KEY = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 const SESSION_SECRET = process.env.SESSION_SECRET || "cambiar_este_secreto_en_render";
 
 if (!SUPABASE_URL || !SUPABASE_KEY) {
-  console.error("Faltan SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY en las variables de entorno.");
+  console.error("Faltan SUPABASE_URL o SUPABASE_SECRET_KEY en las variables de entorno.");
 }
 
 const supabase = SUPABASE_URL && SUPABASE_KEY
