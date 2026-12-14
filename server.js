@@ -11,6 +11,10 @@ const TRES_DIAS = 3 * 24 * 60 * 60 * 1000;
 const COLORES = ["#DBEAFE", "#DCFCE7", "#FEF9C3", "#FFEDD5", "#FFE4E6", "#F3E8FF", "#CFFAFE", "#F1F5F9"];
 
 app.use(express.json({ limit: "1mb" }));
+
+// Ruta ligera para mantener el servicio despierto sin gastar tokens ni base de datos.
+app.get("/ping", (req, res) => res.status(200).send("OK"));
+
 app.use(express.static(path.join(__dirname, "public")));
 
 let db = { tareas: [], categorias: [], siguienteId: 1 };
@@ -193,8 +197,5 @@ app.delete("/api/categorias/:id", (req, res) => {
   guardar();
   res.json({ correcto: true });
 });
-
-// Ruta ligera para mantener el servicio despierto sin gastar tokens ni base de datos.
-app.get("/ping", (req, res) => res.status(200).send("OK"));
 
 app.listen(PORT, () => console.log(`ThermoAir Tasks: http://localhost:${PORT}`));
