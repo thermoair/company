@@ -27,6 +27,7 @@ const supabase = SUPABASE_URL && SUPABASE_KEY
 app.use(express.json({ limit: "1mb" }));
 app.get("/ping", (req, res) => res.status(200).send("OK"));
 app.use(express.static(path.join(__dirname, "public")));
+app.use("/recursos", express.static(path.join(__dirname, "recursos")));
 
 /* --- SESIÓN --- */
 const firmar = (payload) => crypto.createHmac("sha256", SESSION_SECRET).update(payload).digest("base64url");

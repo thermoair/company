@@ -119,29 +119,15 @@ body {
 }
 
 .logo {
-    width: 52px;
-    height: 52px;
-    background: linear-gradient(135deg, var(--azul), var(--azul-oscuro));
-    color: #ffffff;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 16px;
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 21px;
-    font-weight: 800;
-    letter-spacing: -1px;
-    box-shadow: 0 4px 12px rgba(30, 53, 94, 0.25);
-}
-
-.marca h1 {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    color: var(--azul-oscuro);
-    font-size: 22px;
-    font-weight: 800;
-    margin: 0;
-    letter-spacing: 1.5px;
+    height: 58px;
+    width: auto;
+    max-width: 100%;
+    display: block;
+    margin: 0 auto 8px;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    background: transparent;
 }
 
 .marca p {
@@ -264,9 +250,12 @@ body {
 
 <div class="contenedor">
 
-    <div class="marca">
-        <div class="logo">TA</div>
-        <h1>ThermoAir</h1>
+<div class="marca">
+        <img
+            src="/recursos/logo/Imagotipo_ThermoAir_Azul.svg"
+            alt="ThermoAir"
+            class="logo"
+        >
         <p>Plataforma De Operaciones</p>
     </div>
 

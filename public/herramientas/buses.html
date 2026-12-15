@@ -4,79 +4,486 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ThermoAir · Buses y Visitas Activas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { --azul:#203764; --texto:#182235; --muted:#667389; --borde:#e3e8f0; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:#f7f8fb; color:var(--texto); font-family:"Segoe UI",system-ui,sans-serif; font-size:14px; }
-  button,input,textarea,select { font:inherit; color:inherit; }
-  button { cursor:pointer; border:0; background:none; }
-  input,textarea,select { width:100%; padding:10px 12px; border:1px solid var(--borde); border-radius:10px; background:#fff; }
-  header { background:var(--azul); color:#fff; padding:14px max(4vw,16px); display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
-  main { width:min(1150px,94%); margin:24px auto 60px; display:grid; gap:20px; }
-  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
-  .stats div, .caja { background:#fff; border:1px solid var(--borde); border-radius:16px; padding:16px 18px; }
-  .stats span { display:block; color:var(--muted); font-size:12px; }
-  .stats b { font-size:26px; }
-  h2 { font-size:17px; margin:0; }
-  h3 { font-size:15px; margin:0 0 6px; }
-  .fila { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:12px; }
-  .suave { padding:8px 13px; border-radius:20px; background:#eaf0fa; color:var(--azul); font-weight:600; font-size:13px; }
-  .principal { padding:10px 18px; border-radius:20px; background:var(--azul); color:#fff; font-weight:600; }
-  .grid-buses { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; }
-  .tarjeta { border:1px solid var(--borde); border-radius:14px; padding:14px; background:#fafbfd; }
-  .meta { font-size:12px; color:var(--muted); line-height:1.45; }
-  .visitas-lista { display:grid; gap:14px; }
-  .visita-card { border:1px solid var(--borde); border-radius:14px; padding:16px; background:#fff; }
-  .visita-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding-bottom:10px; border-bottom:1px solid var(--borde); margin-bottom:12px; }
-  .badge { background:#eaf0fa; color:var(--azul); font-size:12px; font-weight:600; padding:4px 10px; border-radius:12px; }
-  .detalle-dos { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
-  .subcaja { border:1px solid var(--borde); border-radius:12px; padding:12px; background:#fafbfd; }
-  .subcaja h4 { margin:0 0 8px; font-size:13px; color:var(--azul); }
-  .item-fila { padding:8px 0; border-bottom:1px dashed var(--borde); font-size:13px; display:flex; justify-content:space-between; gap:10px; }
-  .item-fila:last-child { border-bottom:0; padding-bottom:0; }
-  .vacio { color:var(--muted); font-size:13px; margin:0; }
-  dialog { border:0; border-radius:16px; padding:22px; width:min(430px,94vw); box-shadow:0 20px 60px rgba(0,0,0,.3); }
-  dialog::backdrop { background:rgba(20,30,50,.45); }
-  dialog label { display:block; font-size:12px; font-weight:600; margin:10px 0 4px; }
-  #aviso { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--texto); color:#fff; padding:10px 16px; border-radius:20px; z-index:60; }
-  @media (max-width:800px) {
-    .stats { grid-template-columns:1fr; }
-    .detalle-dos { grid-template-columns:1fr; }
+  :root {
+    --azul-oscuro: #0f1e38;
+    --azul: #1e355e;
+    --azul-hover: #2a487c;
+    --acento: #3b82f6;
+    --texto: #182235;
+    --muted: #64748b;
+    --borde: #e2e8f0;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #172b4d;
+    color: var(--texto);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 14px;
+    overflow-x: hidden;
+  }
+
+  /* Fondo con múltiples capas geométricas */
+  .fondo {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #0b162a 0%, #172b4d 50%, #24406e 100%);
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .circulo {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .c1 {
+    width: 680px;
+    height: 680px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, transparent 70%);
+    right: -200px;
+    top: -220px;
+  }
+
+  .c2 {
+    width: 480px;
+    height: 480px;
+    border: 1px dashed rgba(255, 255, 255, 0.12);
+    right: -100px;
+    top: -120px;
+  }
+
+  .c3 {
+    width: 520px;
+    height: 520px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
+    left: -180px;
+    bottom: -180px;
+  }
+
+  .c4 {
+    width: 240px;
+    height: 240px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    left: 12%;
+    top: 15%;
+  }
+
+  .c5 {
+    width: 310px;
+    height: 310px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.015);
+    right: 15%;
+    bottom: 8%;
+  }
+
+  .layout {
+    position: relative;
+    z-index: 1;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 36px 24px 48px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  button, input, textarea, select {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: 0;
+    background: none;
+  }
+
+  input, textarea, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--texto);
+  }
+
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--azul);
+    box-shadow: 0 0 0 3px rgba(30, 53, 94, 0.12);
+  }
+
+  header {
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .marca {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    width: fit-content;
+    gap: 5px;
+  }
+
+  .logo {
+    height: 48px;
+    width: auto;
+    max-width: none;
+    display: block;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .marca-subtitulo {
+    margin: 0;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: rgba(255, 255, 255, 0.88);
+    white-space: nowrap;
+    text-align: center;
+    letter-spacing: 0.3px;
+  }
+
+  .acciones {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn-top {
+    color: #fff;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 5px;
+    padding: 10px 16px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+
+  .btn-top:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  main {
+    margin-top: 28px;
+    display: grid;
+    gap: 20px;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .stats div, .caja {
+    background: #fff;
+    border-radius: 7px;
+    border-top: 4px solid var(--azul);
+    padding: 18px 20px;
+    box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.35);
+  }
+
+  .stats span {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .stats b {
+    display: block;
+    margin-top: 4px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--azul-oscuro);
+  }
+
+  h2 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--azul-oscuro);
+  }
+
+  h3 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    color: var(--azul-oscuro);
+  }
+
+  .fila {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .suave {
+    padding: 8px 14px;
+    border-radius: 5px;
+    background: #eaf0fa;
+    color: var(--azul);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 600;
+    font-size: 12.5px;
+    transition: background 0.2s ease;
+  }
+
+  .suave:hover {
+    background: #dbe6f7;
+  }
+
+  .principal {
+    padding: 10px 18px;
+    border-radius: 5px;
+    background: var(--azul);
+    color: #fff;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    transition: background 0.2s ease;
+  }
+
+  .principal:hover {
+    background: var(--azul-hover);
+  }
+
+  .grid-buses {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 14px;
+  }
+
+  .tarjeta {
+    border: 1px solid var(--borde);
+    border-top: 3px solid var(--azul);
+    border-radius: 7px;
+    padding: 14px 16px;
+    background: #fafbfd;
+  }
+
+  .meta {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .visitas-lista {
+    display: grid;
+    gap: 14px;
+  }
+
+  .visita-card {
+    border: 1px solid var(--borde);
+    border-radius: 7px;
+    padding: 16px;
+    background: #fff;
+  }
+
+  .visita-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--borde);
+    margin-bottom: 12px;
+  }
+
+  .badge {
+    background: #eaf0fa;
+    color: var(--azul);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 5px;
+  }
+
+  .detalle-dos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .subcaja {
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    padding: 12px;
+    background: #fafbfd;
+  }
+
+  .subcaja h4 {
+    margin: 0 0 8px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 13px;
+    color: var(--azul);
+  }
+
+  .item-fila {
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--borde);
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .item-fila:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .vacio {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0;
+  }
+
+  dialog {
+    border: 0;
+    border-top: 4px solid var(--azul);
+    border-radius: 10px;
+    padding: 22px;
+    width: min(430px, 94vw);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  }
+
+  dialog::backdrop {
+    background: rgba(11, 22, 42, 0.55);
+  }
+
+  dialog label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 12px 0 5px;
+    color: var(--texto);
+  }
+
+  #aviso {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--azul-oscuro);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 6px;
+    z-index: 60;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  }
+
+  .pie-pagina {
+    margin-top: auto;
+    padding-top: 36px;
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  @media (max-width: 800px) {
+    .stats {
+      grid-template-columns: 1fr;
+    }
+    .detalle-dos {
+      grid-template-columns: 1fr;
+    }
+    .layout {
+      padding: 24px 14px 36px;
+    }
   }
 </style>
 </head>
 <body>
-<header>
-  <strong>ThermoAir · Buses y Visitas</strong>
-  <button class="suave" id="btnActualizar">Actualizar</button>
-</header>
+<div class="fondo">
+  <div class="circulo c1"></div>
+  <div class="circulo c2"></div>
+  <div class="circulo c3"></div>
+  <div class="circulo c4"></div>
+  <div class="circulo c5"></div>
+</div>
 
-<main>
-  <section class="stats">
-    <div><span>Buses creados</span><b id="sBuses">0</b></div>
-    <div><span>Visitas activas</span><b id="sVisitas">0</b></div>
-    <div><span>Salidas en visitas activas</span><b id="sSalidas">0</b></div>
-  </section>
+<div class="layout">
+  <header>
+    <div class="marca">
+      <img src="/recursos/logo/Imagotipo_ThermoAir.svg" alt="ThermoAir" class="logo">
+      <p class="marca-subtitulo">Buses y Visitas</p>
+    </div>
+    <div class="acciones">
+      <button class="btn-top" type="button" id="btnActualizar">Actualizar</button>
+      <a class="btn-top" href="/inicio.html">Inicio</a>
+    </div>
+  </header>
 
-  <section class="caja">
-    <div class="fila">
-      <h2>Buses</h2>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <input id="buscarBus" placeholder="Buscar por placa, nombre o cliente..." style="width:240px">
-        <button class="principal" id="btnAbrirBus">+ Nuevo bus</button>
+  <main>
+    <section class="stats">
+      <div><span>Buses creados</span><b id="sBuses">0</b></div>
+      <div><span>Visitas activas</span><b id="sVisitas">0</b></div>
+      <div><span>Salidas en visitas activas</span><b id="sSalidas">0</b></div>
+    </section>
+
+    <section class="caja">
+      <div class="fila">
+        <h2>Buses</h2>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <input id="buscarBus" placeholder="Buscar por placa, nombre o cliente..." style="width:240px">
+          <button class="principal" type="button" id="btnAbrirBus">+ Nuevo bus</button>
+        </div>
       </div>
-    </div>
-    <div class="grid-buses" id="listaBuses"></div>
-  </section>
+      <div class="grid-buses" id="listaBuses"></div>
+    </section>
 
-  <section class="caja">
-    <div class="fila">
-      <h2>Visitas activas</h2>
-      <span class="meta" id="resumenVisitas"></span>
-    </div>
-    <div class="visitas-lista" id="listaVisitas"></div>
-  </section>
-</main>
+    <section class="caja">
+      <div class="fila">
+        <h2>Visitas activas</h2>
+        <span class="meta" id="resumenVisitas"></span>
+      </div>
+      <div class="visitas-lista" id="listaVisitas"></div>
+    </section>
+  </main>
+
+  <footer class="pie-pagina">
+    ThermoAir S.A.S. • Sistema Interno
+  </footer>
+</div>
 
 <dialog id="modalBus">
   <form id="formBus">
@@ -99,10 +506,6 @@
 <div id="aviso" hidden></div>
 
 <script>
-// Configura aquí tu proyecto de Supabase
-const SUPABASE_URL = "https://TU-PROYECTO.supabase.co";
-const SUPABASE_ANON_KEY = "TU_SUPABASE_ANON_KEY";
-
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&", "<":"<", ">":">", '"':""", "'":"'" })[c]);
 
@@ -123,94 +526,11 @@ function avisar(msg) {
   avisar.t = setTimeout(() => { $("aviso").hidden = true; }, 3500);
 }
 
-async function sb(ruta, opciones = {}) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${ruta}`, {
-    ...opciones,
-    headers: {
-      "apikey": SUPABASE_ANON_KEY,
-      "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-      "Content-Type": "application/json",
-      ...(opciones.headers || {})
-    }
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.message || `Error HTTP ${res.status}`);
-  }
-  const txt = await res.text();
-  return txt ? JSON.parse(txt) : null;
-}
-
-async function cargarTodo() {
-  if (!SUPABASE_URL.includes("supabase.co") || SUPABASE_ANON_KEY.startsWith("TU_")) {
-    avisar("Configura SUPABASE_URL y SUPABASE_ANON_KEY en el código.");
-    return;
-  }
-  try {
-    const [buses, clientes, productos, servicios, visitas, salidas, trabajos] = await Promise.all([
-      sb("buses?select=*&order=id.desc"),
-      sb("clientes?select=id,nombre,nit_cc&order=nombre.asc"),
-      sb("productos?select=row_id,codigo,descripcion"),
-      sb("servicios?select=codigo,descripcion,precio"),
-      sb("visitas?select=*&fecha_salida=is.null&order=fecha_entrada.desc,hora_entrada.desc"),
-      sb("salidas_bodega?select=*&order=id.desc"),
-      sb("trabajos?select=*&order=id.desc")
-    ]);
-    estado = { buses, clientes, productos, servicios, visitas, salidas, trabajos };
-    llenarClientes();
-    pintar();
-  } catch (e) {
-    avisar(e.message);
-  }
-}
-
-function llenarClientes() {
-  $("selectCliente").innerHTML =
-    '<option value="">Sin cliente asignado</option>' +
-    estado.clientes.map(c => `<option value="${c.id}">${esc(c.nombre)}${c.nit_cc ? ` (${esc(c.nit_cc)})` : ""}</option>`).join("");
-}
-
-function nombreCliente(id) {
-  const c = estado.clientes.find(x => Number(x.id) === Number(id));
-  return c ? c.nombre : "Sin cliente";
-}
-
-function infoBus(busId, busTexto) {
-  const b = estado.buses.find(x => Number(x.id) === Number(busId));
-  if (b) return `${b.placa || "Sin placa"}${b.nombre ? ` · ${b.nombre}` : ""}`;
-  return busTexto || `Bus #${busId ?? "—"}`;
-}
-
-function descripcionSalida(s) {
-  const prod = estado.productos.find(p => Number(p.row_id) === Number(s.producto_id));
-  const cod = s.codigo || prod?.codigo || "";
-  const desc = prod?.descripcion || s.tipo || "Salida de bodega";
-  return `${cod ? `<b>${esc(cod)}</b> · ` : ""}${esc(desc)}`;
-}
-
-function descripcionTrabajo(t) {
-  if (t.tipo_item === "servicio_registrado") {
-    const srv = estado.servicios.find(s => s.codigo === t.servicio_codigo);
-    return `<b>${esc(t.servicio_codigo)}</b> · ${esc(srv?.descripcion || "Servicio registrado")}`;
-  }
-  if (t.tipo_item === "servicio_no_registrado") {
-    return `<b>Mano de obra</b> · ${esc(t.descripcion || "")}`;
-  }
-  const prod = estado.productos.find(p => Number(p.row_id) === Number(t.producto_id));
-  return `<b>${esc(t.codigo_producto || prod?.codigo || "Producto")}</b> · ${esc(prod?.descripcion || "Ítem")}`;
-}
-
-function formatoMoneda(v) {
-  const n = Number(v || 0);
-  return n.toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
-}
-
 function pintar() {
   const q = $("buscarBus").value.trim().toLowerCase();
   const busesFiltrados = estado.buses.filter(b => {
     if (!q) return true;
-    const cli = nombreCliente(b.cliente_id).toLowerCase();
-    return `${b.placa || ""} ${b.nombre || ""} ${cli}`.toLowerCase().includes(q);
+    return `${b.placa || ""} ${b.nombre || ""} ${b.cliente || ""}`.toLowerCase().includes(q);
   });
 
   $("listaBuses").innerHTML = busesFiltrados.length
@@ -219,59 +539,39 @@ function pintar() {
         <h3>${esc(b.placa || "Sin placa")}</h3>
         <div class="meta">
           ${b.nombre ? `<div>${esc(b.nombre)}</div>` : ""}
-          <div>Cliente: ${esc(nombreCliente(b.cliente_id))}</div>
+          <div>Cliente: ${esc(b.cliente || "Sin cliente")}</div>
         </div>
       </article>
     `).join("")
     : `<p class="vacio">No hay buses para mostrar.</p>`;
 
-  const idsVisitasActivas = new Set(estado.visitas.map(v => Number(v.id)));
-  const salidasActivas = estado.salidas.filter(s => idsVisitasActivas.has(Number(s.visita_id)));
-
   $("sBuses").textContent = estado.buses.length;
   $("sVisitas").textContent = estado.visitas.length;
-  $("sSalidas").textContent = salidasActivas.length;
+  $("sSalidas").textContent = estado.salidas.length;
   $("resumenVisitas").textContent = `${estado.visitas.length} abierta(s)`;
 
   $("listaVisitas").innerHTML = estado.visitas.length
-    ? estado.visitas.map(v => {
-      const salidasVisita = estado.salidas.filter(s => Number(s.visita_id) === Number(v.id));
-      const trabajosVisita = estado.trabajos.filter(t => Number(t.visita_id) === Number(v.id));
-
-      return `
-        <article class="visita-card">
-          <div class="visita-head">
-            <div>
-              <h3>${esc(infoBus(v.bus_id, null))}</h3>
-              <div class="meta">Ingreso: ${esc(v.fecha_entrada || "")} ${esc((v.hora_entrada || "").slice(0,5))}${v.observaciones ? ` · ${esc(v.observaciones)}` : ""}</div>
-            </div>
-            <span class="badge">Visita #${v.id} · Activa</span>
+    ? estado.visitas.map(v => `
+      <article class="visita-card">
+        <div class="visita-head">
+          <div>
+            <h3>${esc(v.bus || "Bus")}</h3>
+            <div class="meta">${esc(v.detalle || "")}</div>
           </div>
-
-          <div class="detalle-dos">
-            <div class="subcaja">
-              <h4>Salidas de bodega (${salidasVisita.length})</h4>
-              ${salidasVisita.length ? salidasVisita.map(s => `
-                <div class="item-fila">
-                  <span>${descripcionSalida(s)}</span>
-                  <strong>Cant: ${esc(s.cantidad ?? 0)}</strong>
-                </div>
-              `).join("") : `<p class="vacio">Sin salidas registradas en esta visita.</p>`}
-            </div>
-
-            <div class="subcaja">
-              <h4>Servicios y trabajos (${trabajosVisita.length})</h4>
-              ${trabajosVisita.length ? trabajosVisita.map(t => `
-                <div class="item-fila">
-                  <span>${descripcionTrabajo(t)} (${esc(t.cantidad ?? 1)})</span>
-                  <strong>${formatoMoneda(t.subtotal ?? (Number(t.cantidad || 1) * Number(t.precio || 0)))}</strong>
-                </div>
-              `).join("") : `<p class="vacio">Sin servicios/trabajos en esta visita.</p>`}
-            </div>
+          <span class="badge">Activa</span>
+        </div>
+        <div class="detalle-dos">
+          <div class="subcaja">
+            <h4>Salidas de bodega</h4>
+            <p class="vacio">Sin salidas registradas en esta visita.</p>
           </div>
-        </article>
-      `;
-    }).join("")
+          <div class="subcaja">
+            <h4>Servicios y trabajos</h4>
+            <p class="vacio">Sin servicios/trabajos en esta visita.</p>
+          </div>
+        </div>
+      </article>
+    `).join("")
     : `<p class="vacio">No hay visitas activas en este momento.</p>`;
 }
 
@@ -280,32 +580,16 @@ $("btnAbrirBus").onclick = () => {
   $("modalBus").showModal();
 };
 
-$("formBus").onsubmit = async (e) => {
+$("formBus").onsubmit = (e) => {
   e.preventDefault();
-  const fd = new FormData(e.target);
-  const payload = {
-    placa: String(fd.get("placa") || "").trim().toUpperCase(),
-    nombre: String(fd.get("nombre") || "").trim() || null,
-    cliente_id: fd.get("cliente_id") ? Number(fd.get("cliente_id")) : null
-  };
-  try {
-    await sb("buses", {
-      method: "POST",
-      headers: { "Prefer": "return=representation" },
-      body: JSON.stringify(payload)
-    });
-    $("modalBus").close();
-    avisar("Bus creado.");
-    await cargarTodo();
-  } catch (err) {
-    avisar(err.message);
-  }
+  $("modalBus").close();
+  avisar("Lógica pendiente de conectar.");
 };
 
 $("buscarBus").oninput = pintar;
-$("btnActualizar").onclick = cargarTodo;
+$("btnActualizar").onclick = () => pintar();
 
-cargarTodo();
+pintar();
 </script>
 </body>
 </html>

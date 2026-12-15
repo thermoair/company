@@ -21,10 +21,10 @@
   button { cursor:pointer; border:0; background:none; }
   input,textarea,select { width:100%; padding:10px 12px; border:1px solid var(--borde); border-radius:6px; background:#fff; color:var(--texto); }
   header { color:#fff; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; padding-bottom:24px; border-bottom:1px solid rgba(255,255,255,.12); }
-  .marca, .acciones { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
-  .logo { width:46px; height:46px; display:grid; place-items:center; border-radius:6px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.22); font:800 18px "Plus Jakarta Sans",sans-serif; }
-  .marca h1 { margin:0; font:800 19px "Plus Jakarta Sans",sans-serif; letter-spacing:1px; }
-  .marca p { margin:2px 0 0; font-size:12.5px; color:rgba(255,255,255,.72); }
+.acciones { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.marca { display:inline-flex; flex-direction:column; align-items:center; width:fit-content; gap:5px; }
+  .logo { height:48px; width:auto; max-width:none; display:block; border:none; outline:none; box-shadow:none; background:transparent; }
+  .marca-subtitulo { margin:0; font-family:"Plus Jakarta Sans",sans-serif; font-size:14.5px; font-weight:700; line-height:1.2; color:rgba(255,255,255,.88); white-space:nowrap; text-align:center; letter-spacing:.3px; }
   .btn-top { color:#fff; text-decoration:none; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.22); border-radius:5px; padding:10px 16px; font:600 12.5px "Plus Jakarta Sans",sans-serif; }
   main { margin-top:28px; display:grid; gap:20px; }
   .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
@@ -38,7 +38,7 @@
   .principal { padding:10px 18px; border-radius:5px; background:var(--azul); color:#fff; font-weight:600; }
   .escribir { display:flex; gap:8px; margin-top:10px; align-items:flex-end; }
   .escribir textarea { resize:none; height:46px; border-radius:23px; padding:12px 18px; }
-  #enviar { flex:0 0 46px; height:46px; border-radius:50%; background:var(--azul); color:#fff; font-size:19px; }
+  #enviar { flex:0 0 46px; height:46px; border-radius:50%; background:var(--azul); color:#fff; display:grid; place-items:center; }
   #enviar.grabando { background:#c54b4b; }
   .tablon { background:#d9bf9a; border:10px solid #a98560; border-radius:14px; padding:14px; display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
   .zona { min-height:280px; border-radius:10px; padding:8px; background:rgba(255,255,255,.22); }
@@ -49,8 +49,10 @@
   .nota h4 { margin:0 0 6px; font-size:15px; }
   .nota p { margin:0 0 8px; white-space:pre-wrap; font-size:13px; }
   .meta { font-size:12px; color:#48546a; padding-right:28px; }
-  .pin { position:absolute; top:-9px; left:calc(50% - 11px); width:22px; height:22px; border-radius:50%; cursor:grab; touch-action:none; box-shadow:0 3px 5px rgba(0,0,0,.35), inset 3px 3px 5px rgba(255,255,255,.45); }
-  .lapiz { position:absolute; right:8px; bottom:8px; font-size:16px; }
+.pin { position:absolute; top:-10px; left:calc(50% - 10px); width:20px; height:20px; border-radius:50%; cursor:grab; touch-action:none; background:radial-gradient(circle at 32% 30%, #93c5fd 0%, #2563eb 55%, #1e3a8a 100%); border:2px solid #eff6ff; box-shadow:0 4px 8px rgba(15,23,42,.38); }
+  .pin::after { content:""; position:absolute; left:50%; bottom:-5px; transform:translateX(-50%); width:4px; height:6px; border-radius:0 0 3px 3px; background:rgba(15,23,42,.35); }
+  .lapiz { position:absolute; right:8px; bottom:8px; width:26px; height:26px; border-radius:6px; display:grid; place-items:center; color:var(--azul); background:rgba(255,255,255,.65); }
+  .lapiz:hover { background:#fff; }
   .fantasma { position:fixed; pointer-events:none; z-index:50; opacity:.9; }
   #tablero, #papelera { background:#fff; min-height:220px; }
   #publico, #basura { display:flex; flex-wrap:wrap; gap:16px; padding-top:10px; }
@@ -70,7 +72,7 @@
 <div class="fondo"><div class="circulo c1"></div><div class="circulo c2"></div><div class="circulo c3"></div><div class="circulo c4"></div><div class="circulo c5"></div></div>
 <div class="layout">
 <header>
-  <div class="marca"><div class="logo">TA</div><div><h1>ThermoAir</h1><p>Pendientes</p></div></div>
+  <div class="marca"><img src="/recursos/logo/Imagotipo_ThermoAir.svg" alt="ThermoAir" class="logo"><p class="marca-subtitulo">Pendientes</p></div>
   <div class="acciones"><span id="quien"></span><a class="btn-top" href="/inicio.html">Inicio</a><button class="btn-top" id="salir">Cerrar sesión</button></div>
 </header>
 <main>
@@ -82,26 +84,21 @@
   </section>
 
   <section class="caja">
-    <div class="fila"><h2>✦ Tu asistente</h2><button class="suave" id="nuevaCat">Mis categorías</button></div>
+<div class="fila"><h2>Tu asistente</h2><button class="suave" id="nuevaCat">Mis categorías</button></div>
     <div class="escribir">
       <textarea id="texto" maxlength="1200" placeholder="Escribe o habla: «el jueves de la otra semana entrego el proyecto»"></textarea>
-      <button id="enviar" aria-label="Grabar voz">🎤</button>
+      <button id="enviar" aria-label="Grabar voz"></button>
     </div>
   </section>
 
   <section class="caja zona" id="tablero" data-zona="tablero">
-    <div class="fila"><h2>📌 Tablero público</h2></div>
+    <div class="fila"><h2>Tablero público</h2></div>
     <div id="publico"></div>
   </section>
 
-  <section class="seguimiento">
+<section class="seguimiento">
     <div class="fila">
-      <h2>Seguimiento</h2>
-      <select id="filtro" style="width:auto">
-        <option value="todas">Todos los pendientes</option>
-        <option value="mias">Mis pendientes</option>
-        <option value="urgentes">Prioridad alta o urgente</option>
-      </select>
+      <h2>Mi Escritorio</h2>
     </div>
     <div class="tablon">
       <div class="zona" data-zona="pendiente"><h3>Pendientes</h3><div></div></div>
@@ -111,7 +108,7 @@
   </section>
 
   <section class="caja zona" id="papelera" data-zona="papelera">
-    <div class="fila"><h2>🗑️ Papelera (se borra a los 3 días)</h2><button class="suave" id="vaciar">Vaciar papelera</button></div>
+    <div class="fila"><h2>Papelera (se borra a los 3 días)</h2><button class="suave" id="vaciar">Vaciar papelera</button></div>
     <div id="basura"></div>
   </section>
 </main>
@@ -156,8 +153,11 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
-// color de la nota : color del pin
-const PINES = { "#DBEAFE":"#3B82F6", "#DCFCE7":"#22C55E", "#FEF9C3":"#EAB308", "#FFEDD5":"#F97316", "#FFE4E6":"#F43F5E", "#F3E8FF":"#A855F7", "#CFFAFE":"#06B6D4", "#F1F5F9":"#64748B", "#FFFFFF":"#94A3B8" };
+const COLORES_NOTA = ["#F7DC6F", "#F5B792", "#F1948A", "#F3A6C8", "#C3A6E8", "#8ECAE6", "#8FD9B6", "#C8E27B"];
+const ICONO_EDITAR = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+const ICONO_MICROFONO = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`;
+const ICONO_ENVIAR = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`;
+const ICONO_DETENER = `<svg width="16" height="16" viewBox="0 0 24 24" fill="#ffffff"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`;
 let datos = { tareas:[], categorias:[] };
 let editando = null;
 let sesion = "";
@@ -197,9 +197,46 @@ async function cargar() {
   } catch (e) { avisar(e.message); }
 }
 
+function aplicarCambioLocal(url, method, body) {
+  if (method === "PATCH" && url.startsWith("/tareas/")) {
+    const id = url.slice("/tareas/".length);
+    const t = datos.tareas.find(x => x.id === id);
+    if (!t) return;
+    if ("categoriaId" in body) t.categoriaId = body.categoriaId ? Number(body.categoriaId) : null;
+    for (const k of ["titulo", "descripcion", "responsable", "prioridad", "estado", "fecha", "hora"]) {
+      if (k in body) t[k] = body[k] ?? "";
+    }
+    if ("papelera" in body) t.eliminada = body.papelera ? new Date().toISOString() : null;
+    if ("publica" in body) t.publica = Boolean(body.publica);
+  } else if (method === "DELETE" && url.startsWith("/papelera/")) {
+    const id = url.slice("/papelera/".length);
+    datos.tareas = datos.tareas.filter(x => x.id !== id);
+  } else if (method === "DELETE" && url === "/papelera") {
+    datos.tareas = datos.tareas.filter(x => !x.eliminada);
+  } else if (method === "DELETE" && url.startsWith("/categorias/")) {
+    const id = Number(url.slice("/categorias/".length));
+    datos.categorias = datos.categorias.filter(x => x.id !== id);
+    datos.tareas.forEach(t => { if (t.categoriaId === id) t.categoriaId = null; });
+  }
+}
+
 async function accion(url, method, body) {
-  try { await api(url, method, body); } catch (e) { avisar(e.message); }
-  await cargar();
+  const respaldo = structuredClone(datos);
+  aplicarCambioLocal(url, method, body || {});
+  pintar();
+  try {
+    await api(url, method, body);
+    api("/datos").then(d => {
+      datos = d;
+      sesion = d.yo;
+      $("quien").textContent = sesion;
+      pintar();
+    }).catch(() => {});
+  } catch (e) {
+    datos = respaldo;
+    pintar();
+    avisar(e.message);
+  }
 }
 
 function fechaBonita(t) {
@@ -213,9 +250,9 @@ function nota(t) {
   const color = cat ? cat.color : "#FFFFFF";
   const botones = !t.mia ? "" : t.eliminada
     ? `<button class="suave" data-restaurar="${t.id}">Restaurar</button> <button class="suave" data-borrar="${t.id}">Borrar</button>`
-    : `<button class="lapiz" data-editar="${t.id}" aria-label="Editar">✏️</button>`;
+    : `<button class="lapiz" data-editar="${t.id}" aria-label="Editar">${ICONO_EDITAR}</button>`;
   return `<article class="nota" style="background:${color}" data-id="${t.id}">
-    ${t.mia ? `<span class="pin" style="background-color:${PINES[color]}" title="Arrastrar"></span>` : ""}
+    ${t.mia ? `<span class="pin" title="Arrastrar"></span>` : ""}
     <h4>${esc(t.titulo)}</h4>
     ${t.descripcion ? `<p>${esc(t.descripcion)}</p>` : ""}
     <div class="meta">${[fechaBonita(t), "Prioridad " + t.prioridad, esc(t.responsable), cat && esc(cat.titulo)].filter(Boolean).join("<br>")}</div>
@@ -225,13 +262,11 @@ function nota(t) {
 function pintar() {
   const vivas = datos.tareas.filter(t => !t.eliminada);
   const propias = vivas.filter(t => !t.publica);
-  const filtro = $("filtro").value;
-  const pasa = (t) => filtro === "mias" ? mio(t.responsable) : filtro === "urgentes" ? ["alta","urgente"].includes(t.prioridad) : true;
   $("sTotal").textContent = propias.length;
   for (const estado of ["pendiente","en-proceso","completada"]) {
     const lista = propias.filter(t => t.estado === estado);
     $("s-" + estado).textContent = lista.length;
-    document.querySelector(`[data-zona="${estado}"] div`).innerHTML = lista.filter(pasa).map(nota).join("");
+    document.querySelector(`[data-zona="${estado}"] div`).innerHTML = lista.map(nota).join("");
   }
   $("publico").innerHTML = vivas.filter(t => t.publica).map(nota).join("") || "Arrastra aquí los pendientes que todos deban ver.";
   $("basura").innerHTML = datos.tareas.filter(t => t.eliminada).map(nota).join("") || "Arrastra aquí las notas que ya no necesites.";
@@ -308,9 +343,8 @@ $("vaciar").onclick = async () => {
   if (await confirmar("Se borrarán definitivamente todos tus pendientes de la papelera.")) accion("/papelera", "DELETE");
 };
 $("salir").onclick = async () => { await fetch("/api/logout", { method:"POST" }); location.href = "/index.html"; };
-$("filtro").onchange = pintar;
 
-$("colores").innerHTML = Object.keys(PINES).slice(0, 8).map((c, i) =>
+$("colores").innerHTML = COLORES_NOTA.map((c, i) =>
   `<input type="radio" name="color" value="${c}" style="--c:${c}" aria-label="Color ${i + 1}" ${i ? "" : "checked"}>`).join("");
 $("nuevaCat").onclick = () => $("categorias").showModal();
 $("formCat").onsubmit = async (e) => {
@@ -326,7 +360,7 @@ let escuchando = false;
 
 function boton() {
   const hay = $("texto").value.trim();
-  $("enviar").textContent = voz ? "⏹" : hay ? "➤" : "🎤";
+  $("enviar").innerHTML = voz ? ICONO_DETENER : hay ? ICONO_ENVIAR : ICONO_MICROFONO;
   $("enviar").setAttribute("aria-label", voz ? "Detener" : hay ? "Enviar" : "Grabar voz");
   $("enviar").classList.toggle("grabando", Boolean(voz));
 }
@@ -340,7 +374,7 @@ async function enviar() {
   avisar("Creando el pendiente…");
   try {
     const r = await api("/chat", "POST", { texto });
-    avisar(r.respuesta);
+avisar(r.respuesta);
     await cargar();
   } catch (e) {
     $("texto").value = texto; // no se pierde lo escrito
@@ -395,6 +429,7 @@ $("texto").onkeydown = (e) => {
   }
 };
 
+boton();
 cargar();
 </script>
 </body>

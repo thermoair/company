@@ -112,39 +112,30 @@ body {
 }
 
 .marca {
-    display: flex;
-    align-items: center;
-    gap: 14px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: fit-content;
+    gap: 4px;
 }
 
 .logo {
-    width: 46px;
-    height: 46px;
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    color: #ffffff;
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 18px;
-    font-weight: 800;
-    letter-spacing: -1px;
+    height: 58px;
+    width: auto;
+    max-width: none;
+    display: block;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    background: transparent;
 }
 
-.marca-texto h1 {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 19px;
-    font-weight: 800;
+.marca-subtitulo {
     margin: 0;
-    letter-spacing: 1px;
-}
-
-.marca-texto p {
-    margin: 2px 0 0;
-    font-size: 12.5px;
+    font-size: 12px;
+    line-height: 1.2;
     color: rgba(255, 255, 255, 0.72);
+    white-space: nowrap;
 }
 
 .btn-salir {
@@ -315,12 +306,13 @@ body {
 <div class="layout">
 
     <header class="topbar">
-        <div class="marca">
-            <div class="logo">TA</div>
-            <div class="marca-texto">
-                <h1>ThermoAir</h1>
-                <p>Plataforma de Operaciones</p>
-            </div>
+<div class="marca">
+            <img
+                src="/recursos/logo/Imagotipo_ThermoAir.svg"
+                alt="ThermoAir"
+                class="logo"
+            />
+            <p class="marca-subtitulo">Plataforma de Operaciones</p>
         </div>
         <button class="btn-salir" type="button" onclick="cerrarSesion()">Cerrar sesión</button>
     </header>
