@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThermoAir | Productos</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --azul:#1e355e; --texto:#182235; --muted:#64748b; --borde:#e2e8f0; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { height:100dvh; overflow:hidden; background:#172b4d; color:var(--texto); font:400 13px Inter,"Segoe UI",sans-serif; }
+  .fondo { position:fixed; inset:0; overflow:hidden; background:linear-gradient(135deg,#0b162a 0%,#172b4d 50%,#24406e 100%); }
+  .circulo { position:absolute; border-radius:50%; border:1px solid rgba(255,255,255,.08); }
+  .c1 { width:680px; height:680px; right:-200px; top:-220px; background:radial-gradient(circle,rgba(255,255,255,.03),transparent 70%); }
+  .c2 { width:480px; height:480px; right:-100px; top:-120px; border:1px dashed rgba(255,255,255,.12); }
+  .c3 { width:520px; height:520px; left:-180px; bottom:-180px; background:radial-gradient(circle,rgba(59,130,246,.08),transparent 70%); }
+  .c4 { width:240px; height:240px; left:12%; top:15%; }
+  .c5 { width:310px; height:310px; right:15%; bottom:8%; background:rgba(255,255,255,.015); }
+
+  .layout { position:relative; z-index:1; width:min(1440px,100%); height:100dvh; margin:0 auto; padding:18px 22px 22px; display:flex; flex-direction:column; gap:16px; }
+  header { color:#fff; display:flex; justify-content:space-between; align-items:center; padding-bottom:14px; border-bottom:1px solid rgba(255,255,255,.12); flex-shrink:0; }
+  .marca { display:inline-flex; flex-direction:column; align-items:center; gap:3px; }
+  .logo { height:42px; display:block; }
+  .marca-subtitulo { font:700 13.5px "Plus Jakarta Sans",sans-serif; color:rgba(255,255,255,.88); letter-spacing:.3px; }
+  .btn-top { color:#fff; text-decoration:none; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.22); border-radius:5px; padding:8px 16px; font:600 12.5px "Plus Jakarta Sans",sans-serif; transition:background .15s; }
+  .btn-top:hover { background:rgba(255,255,255,.16); }
+
+  main.caja { flex:1; min-height:0; background:#fff; border-radius:7px; border-top:4px solid var(--azul); padding:16px 18px; box-shadow:0 18px 36px -12px rgba(0,0,0,.35); display:flex; flex-direction:column; gap:12px; }
+  .toolbar { display:flex; gap:12px; align-items:center; flex-shrink:0; }
+  .toolbar h2 { font:700 17px "Plus Jakarta Sans",sans-serif; color:var(--texto); white-space:nowrap; }
+  #txtBuscar { flex:1; padding:9px 14px; border:1px solid var(--borde); border-radius:6px; outline:none; font:inherit; }
+  #txtBuscar:focus { border-color:var(--azul); box-shadow:0 0 0 3px rgba(30,53,94,.12); }
+
+  button, input, select { font:inherit; color:inherit; }
+  button { cursor:pointer; border:0; border-radius:5px; font-weight:600; transition:all .15s; }
+  .principal { padding:9px 16px; background:var(--azul); color:#fff; white-space:nowrap; }
+  .principal:hover { background:#152747; }
+  .suave { padding:9px 14px; background:#eaf0fa; color:var(--azul); }
+  .suave:hover { background:#dce6f7; }
+  .peligro { padding:9px 14px; background:#b91c1c; color:#fff; margin-right:auto; }
+  .peligro:hover { background:#991b1b; }
+  button:disabled { opacity:.55; cursor:not-allowed; }
+
+  /* TABLA AJUSTADA SIN SCROLL LATERAL */
+  .table-wrap { flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; border:1px solid var(--borde); border-radius:6px; }
+  table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:12.5px; }
+  thead th { position:sticky; top:0; z-index:2; background:var(--azul); color:#fff; padding:9px 8px; text-align:left; font:600 11px "Plus Jakarta Sans",sans-serif; letter-spacing:.3px; line-height:1.25; vertical-align:middle; }
+  thead th.c { text-align:center; }
+  thead th.num { text-align:right; }
+  tbody td { padding:8px 8px; border-bottom:1px solid #eef2f6; cursor:pointer; vertical-align:middle; }
+  tbody tr:nth-child(even) { background:#f8fafc; }
+  tbody tr:hover { background:#eaf0fa; }
+
+  /* Distribución exacta de columnas */
+  .w-cod  { width:96px; }
+  .w-cat  { width:10%; }
+  .w-sub  { width:11%; }
+  .w-desc { width:26%; }
+  .w-stk  { width:54px; }
+  .w-prov { width:15%; }
+  .w-pc   { width:92px; }
+  .w-pv   { width:92px; }
+  .w-mrg  { width:64px; }
+  .w-cprv { width:12%; }
+
+  .cod { font-weight:700; color:var(--azul); white-space:nowrap; font-size:12px; }
+  .sub { color:#2563eb; text-transform:uppercase; font-size:11.5px; font-weight:500; overflow-wrap:anywhere; }
+  .desc { font-weight:600; color:var(--texto); line-height:1.35; overflow-wrap:break-word; }
+  .prov-txt, .cprov-txt { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.3; font-size:12px; color:#334155; }
+  .stock { text-align:center; font-weight:700; color:var(--azul); }
+  .sin-stock { color:#dc2626 !important; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; white-space:nowrap; }
+  .cards { display:none; }
+
+  /* MODALES */
+  dialog { margin:auto; border:0; border-radius:10px; padding:0; width:min(540px,94vw); box-shadow:0 24px 60px rgba(0,0,0,.4); color:var(--texto); overflow:visible; }
+  dialog::backdrop { background:rgba(11,22,42,.58); backdrop-filter:blur(2px); }
+  .modal-inner { padding:22px; }
+  dialog h2 { font:700 17px "Plus Jakarta Sans",sans-serif; margin-bottom:14px; color:var(--azul); }
+  dialog label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+  dialog input, dialog select { width:100%; padding:9px 11px; border:1px solid var(--borde); border-radius:6px; background:#fff; transition:border-color .15s, box-shadow .15s; }
+  dialog input:focus, dialog select:focus { outline:none; border-color:var(--azul); box-shadow:0 0 0 3px rgba(30,53,94,.1); }
+  dialog input:disabled { background:#f1f5f9; color:#94a3b8; cursor:not-allowed; }
+  .dos { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .tres { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+  .info { background:#f1f5f9; border-left:3px solid var(--azul); padding:10px 12px; border-radius:6px; font-size:12.5px; line-height:1.5; margin-bottom:6px; }
+  .hint { font-size:12px; color:var(--azul); font-weight:600; margin-top:7px; min-height:17px; }
+  .chk { display:flex !important; align-items:center; gap:8px; margin-top:12px !important; color:var(--texto) !important; cursor:pointer; }
+  .chk input { width:auto; }
+  .pie-modal { display:flex; justify-content:flex-end; gap:10px; margin-top:18px; }
+  .res-item { display:flex; justify-content:space-between; align-items:center; background:#f0fdf4; border:1px solid #bbf7d0; padding:10px 12px; border-radius:6px; margin-bottom:10px; }
+  .res-item small { display:block; font-size:11px; color:#16a34a; font-weight:600; text-transform:uppercase; }
+
+  /* TABS EN MODAL NUEVO */
+  .tabs-modal { display:flex; gap:6px; background:#f1f5f9; padding:4px; border-radius:7px; margin-bottom:14px; }
+  .tab-btn { flex:1; padding:8px 10px; border-radius:5px; background:transparent; color:var(--muted); font:600 12.5px "Plus Jakarta Sans",sans-serif; }
+  .tab-btn:hover { color:var(--azul); }
+  .tab-btn.activo { background:#fff; color:var(--azul); box-shadow:0 2px 6px rgba(15,23,42,.08); }
+
+  /* COMBOBOX PERSONALIZADO */
+  .combo { position:relative; }
+  .combo-inp { padding-right:30px !important; text-transform:uppercase; }
+  .combo::after { content:"▾"; position:absolute; right:11px; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none; font-size:12px; }
+  .combo-list { position:absolute; left:0; right:0; top:calc(100% + 4px); max-height:190px; overflow-y:auto; background:#fff; border:1px solid #cbd5e1; border-radius:7px; box-shadow:0 12px 28px -6px rgba(15,23,42,.22); z-index:40; display:none; padding:4px; }
+  .combo-list.abierto { display:block; }
+  .combo-opt { padding:8px 10px; border-radius:5px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; font-size:12.5px; font-weight:500; color:var(--texto); }
+  .combo-opt:hover, .combo-opt.activo { background:#eaf0fa; color:var(--azul); font-weight:600; }
+  .combo-opt small { background:#e2e8f0; color:#475569; padding:1px 6px; border-radius:4px; font-size:11px; font-weight:700; }
+  .combo-opt:hover small, .combo-opt.activo small { background:var(--azul); color:#fff; }
+  .combo-empty { padding:9px 10px; font-size:12px; color:var(--muted); text-align:center; }
+
+  /* ETIQUETAS CON VARIACIÓN Y PILLS */
+  .lbl-flex { display:flex; justify-content:space-between; align-items:center; margin:10px 0 4px; min-height:18px; }
+  .lbl-flex label { margin:0; }
+  .pill-var { font-size:11px; font-weight:700; padding:1px 7px; border-radius:99px; opacity:0; transform:translateY(3px) scale(.92); transition:opacity .22s ease, transform .22s ease, background-color .2s, color .2s; pointer-events:none; }
+  .pill-var.visible { opacity:1; transform:translateY(0) scale(1); }
+  .pill-sube { background:#dcfce7; color:#15803d; }
+  .pill-baja { background:#fee2e2; color:#b91c1c; }
+  .pill-ant  { background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; }
+  .mrg-sube { color:#15803d !important; background:#f0fdf4 !important; border-color:#86efac !important; }
+  .mrg-baja { color:#b91c1c !important; background:#fef2f2 !important; border-color:#fca5a5 !important; }
+
+  #aviso { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--texto); color:#fff; padding:10px 18px; border-radius:8px; z-index:99; font-size:13px; box-shadow:0 8px 20px rgba(0,0,0,.25); }
+
+  @media (max-width:960px) {
+    body, .layout { height:auto; overflow:auto; }
+    .layout { padding:16px 14px 28px; }
+    .toolbar { flex-wrap:wrap; }
+    .table-wrap { display:none; }
+    .cards { display:flex; flex-direction:column; gap:10px; }
+    .card { border:1px solid var(--borde); border-radius:7px; padding:12px; background:#f8fafc; position:relative; }
+    .card .badge { position:absolute; top:12px; right:12px; background:#eaf0fa; color:var(--azul); padding:3px 8px; border-radius:5px; font-size:11.5px; font-weight:600; }
+    .card .d { font-weight:600; padding-right:90px; margin-bottom:3px; }
+    .card .s { font-size:11.5px; color:#3b82f6; text-transform:uppercase; margin-bottom:6px; }
+    .card .p { font-size:17px; font-weight:700; color:var(--azul); }
+    .card .pie { display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding-top:8px; border-top:1px dashed var(--borde); font-size:12.5px; }
+    .dos, .tres { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="fondo"><div class="circulo c1"></div><div class="circulo c2"></div><div class="circulo c3"></div><div class="circulo c4"></div><div class="circulo c5"></div></div>
+
+<div class="layout">
+  <header>
+    <div class="marca">
+      <img src="/recursos/logo/Imagotipo_ThermoAir.svg" alt="ThermoAir" class="logo">
+      <p class="marca-subtitulo">Productos</p>
+    </div>
+    <a class="btn-top" href="/inicio.html">Inicio</a>
+  </header>
+
+  <main class="caja">
+    <div class="toolbar">
+      <h2>Inventario</h2>
+      <input type="text" id="txtBuscar" placeholder="Buscar por código, categoría, subcategoría, descripción, proveedor o código prov...">
+      <button class="principal" id="btnAgregar">+ Nuevo producto</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <colgroup>
+          <col class="w-cod"><col class="w-cat"><col class="w-sub"><col class="w-desc"><col class="w-stk">
+          <col class="w-prov"><col class="w-pc"><col class="w-pv"><col class="w-mrg"><col class="w-cprv">
+        </colgroup>
+        <thead><tr>
+          <th>CÓDIGO</th>
+          <th>CATEGORÍA</th>
+          <th>SUBCATEGORÍA</th>
+          <th>DESCRIPCIÓN</th>
+          <th class="c">STOCK</th>
+          <th>PROVEEDOR</th>
+          <th class="num">PRECIO<br>COMPRA</th>
+          <th class="num">PRECIO<br>VENTA</th>
+          <th class="num">MARGEN</th>
+          <th>CÓDIGO<br>PROVEEDOR</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="cards" id="cards"></div>
+  </main>
+</div>
+
+<!-- EDITAR -->
+<dialog id="mEditar">
+  <div class="modal-inner">
+    <h2>Editar producto</h2>
+    <div class="info"><b>Código:</b> <span id="eCodigo"></span> &nbsp;·&nbsp; <b>Categoría:</b> <span id="eCat"></span> / <span id="eSub"></span></div>
+    <label>Descripción</label><input id="eDesc">
+    <div class="dos">
+      <div><label>Proveedor</label><input id="eProv"></div>
+      <div><label>Código proveedor</label><input id="eCodProv"></div>
+    </div>
+    <div class="dos">
+      <div>
+        <div class="lbl-flex"><label>Precio compra</label><span class="pill-var" id="varPC"></span></div>
+        <input class="precio-in" id="ePC" inputmode="numeric">
+      </div>
+      <div>
+        <div class="lbl-flex"><label>Precio venta</label><span class="pill-var" id="varPV"></span></div>
+        <input class="precio-in" id="ePV" inputmode="numeric">
+      </div>
+    </div>
+    <div class="dos">
+      <div><label>Stock actual</label><input type="number" step="0.01" id="eStock"></div>
+      <div>
+        <div class="lbl-flex"><label>Margen estimado</label><span class="pill-var pill-ant" id="varMargen"></span></div>
+        <input id="eMargen" inputmode="numeric" style="font-weight:700">
+      </div>
+    </div>
+    <div class="pie-modal">
+      <button class="peligro" id="btnBorrar">Eliminar</button>
+      <button class="suave" data-cerrar="mEditar">Cancelar</button>
+      <button class="principal" id="btnGuardar">Guardar</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- CONFIRMAR BORRADO -->
+<dialog id="mBorrar" style="width:min(400px,94vw)">
+  <div class="modal-inner">
+    <h2>¿Eliminar producto?</h2>
+    <p style="font-size:13.5px;line-height:1.5;color:var(--muted)">Se inactivará en Siigo y se eliminará de la base de datos. Si tiene stock, se generará una salida de bodega automáticamente.</p>
+    <div class="pie-modal">
+      <button class="suave" data-cerrar="mBorrar">Cancelar</button>
+      <button class="peligro" id="btnConfirmarBorrar" style="margin:0">Eliminar</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- AGREGAR (PRODUCTO / CATEGORÍA / SUBCATEGORÍA) -->
+<dialog id="mAgregar">
+  <div class="modal-inner">
+    <div class="tabs-modal">
+      <button type="button" class="tab-btn activo" data-tab="tabProd">Nuevo producto</button>
+      <button type="button" class="tab-btn" data-tab="tabCat">Nueva categoría</button>
+      <button type="button" class="tab-btn" data-tab="tabSub">Nueva subcategoría</button>
+    </div>
+
+    <!-- TAB 1: PRODUCTO -->
+    <div id="tabProd" class="tab-panel">
+      <div class="dos">
+        <div>
+          <label>Categoría</label>
+          <div class="combo">
+            <input id="aCat" class="combo-inp" autocomplete="off" placeholder="Seleccionar categoría...">
+            <div class="combo-list" id="listCat"></div>
+          </div>
+        </div>
+        <div>
+          <label>Subcategoría</label>
+          <div class="combo">
+            <input id="aSub" class="combo-inp" autocomplete="off" placeholder="Seleccionar subcategoría..." disabled>
+            <div class="combo-list" id="listSub"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="bloqueEsp" style="display:none">
+        <div class="tres">
+          <div><label>Tamaño (pulg.)</label>
+            <select id="aTam">
+              <option value="01">5/16" (01)</option><option value="02">13/32" (02)</option>
+              <option value="03">1/2" (03)</option><option value="04">5/8" (04)</option>
+              <option value="05">7/8" (05)</option><option value="__otro__">Otro manual</option>
+            </select>
+            <input id="aTamManual" placeholder="Ej: 06" style="display:none;margin-top:6px">
+          </div>
+          <div id="gMedida"><label>Medida (M)</label><input id="aMedida" placeholder="Ej: 8, 10, 12"></div>
+          <div><label>Conexión</label>
+            <select id="aCon"><option value="C">Codo 90° (C)</option><option value="R">Recto (R)</option><option value="S">Codo 45° (S)</option></select>
+          </div>
+        </div>
+      </div>
+      <div class="hint" id="aHint"></div>
+
+      <label>Descripción</label><input id="aDesc" maxlength="100" placeholder="Descripción del producto">
+      <div class="dos">
+        <div><label>Proveedor</label><input id="aProv"></div>
+        <div><label>Código proveedor</label><input id="aCodProv"></div>
+      </div>
+      <div class="dos">
+        <div><label>Precio compra</label><input class="precio-in" id="aPC" inputmode="numeric" placeholder="$0"></div>
+        <div><label>Precio venta *</label><input class="precio-in" id="aPV" inputmode="numeric" placeholder="$0"></div>
+      </div>
+      <label>Stock inicial</label><input type="number" step="0.01" id="aStock" placeholder="0">
+      <label class="chk"><input type="checkbox" id="aVarios"> Agregar varios seguidos (mantiene categoría)</label>
+      <div class="pie-modal">
+        <button class="suave" data-cerrar="mAgregar">Cancelar</button>
+        <button class="principal" id="btnCrear">Crear producto</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: NUEVA CATEGORÍA -->
+    <div id="tabCat" class="tab-panel" style="display:none">
+      <div class="dos">
+        <div><label>Nombre de la categoría *</label><input id="ncNombre" placeholder="Ej: MOTORES" style="text-transform:uppercase"></div>
+        <div><label>Código (2 letras) *</label><input id="ncCodigo" maxlength="2" placeholder="Ej: MT" style="text-transform:uppercase"></div>
+      </div>
+      <div class="hint" id="ncHint"></div>
+      <div class="pie-modal">
+        <button class="suave" data-cerrar="mAgregar">Cancelar</button>
+        <button class="principal" id="btnCrearCat">Crear categoría</button>
+      </div>
+    </div>
+
+    <!-- TAB 3: NUEVA SUBCATEGORÍA -->
+    <div id="tabSub" class="tab-panel" style="display:none">
+      <label>Categoría padre *</label>
+      <div class="combo">
+        <input id="nsCat" class="combo-inp" autocomplete="off" placeholder="Seleccionar categoría...">
+        <div class="combo-list" id="listNsCat"></div>
+      </div>
+      <div class="dos">
+        <div><label>Nombre subcategoría *</label><input id="nsNombre" placeholder="Ej: COMPRESOR" style="text-transform:uppercase"></div>
+        <div><label>Código (2 letras) *</label><input id="nsCodigo" maxlength="2" placeholder="Ej: CM" style="text-transform:uppercase"></div>
+      </div>
+      <div class="hint" id="nsHint"></div>
+      <div class="pie-modal">
+        <button class="suave" data-cerrar="mAgregar">Cancelar</button>
+        <button class="principal" id="btnCrearSub">Crear subcategoría</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- RESULTADO -->
+<dialog id="mResultado" style="width:min(420px,94vw)">
+  <div class="modal-inner">
+    <h2>Producto creado</h2>
+    <div class="res-item"><div><small>Código</small><b id="rCodigo"></b></div><button class="suave cp" data-copiar="rCodigo">Copiar</button></div>
+    <div class="res-item"><div><small>Descripción</small><b id="rDesc"></b></div><button class="suave cp" data-copiar="rDesc">Copiar</button></div>
+    <div class="pie-modal">
+      <button class="suave" data-cerrar="mResultado">Cerrar</button>
+      <button class="principal" id="btnOtro">Agregar otro</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="aviso" hidden></div>
+
+<script>
+const LOGIN_URL = "/index.html";
+let productos = [], catalogos = { categorias: [], subcategorias: [] }, codigoActual = "", origEdit = null, timer;
+
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const moneda = (v) => "$" + Math.round(Number(v ?? 0)).toLocaleString("es-CO");
+const fmtPeso = (n) => (n > 0 ? "$" + Math.round(n).toLocaleString("es-CO") : "");
+const num = (s) => parseFloat(String(s ?? "").replace(/[^\d,-]/g, "").replace(/\./g, "").replace(",", ".")) || 0;
+const norm = (v) => String(v ?? "").trim().toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
+const calcMargen = (pv, pc) => (pc > 0 ? ((pv * 0.9) - pc) / pc : 0);
+
+function avisar(msg, ok = false) {
+  const a = $("aviso");
+  a.textContent = msg;
+  a.style.background = ok ? "#16a34a" : "#182235";
+  a.hidden = false;
+  clearTimeout(avisar.t);
+  avisar.t = setTimeout(() => (a.hidden = true), 4000);
+}
+
+async function api(url, method = "GET", body) {
+  const r = await fetch(url, { method, credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { location.href = LOGIN_URL; throw new Error("Sesión expirada"); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || `Error ${r.status}`);
+  return d;
+}
+
+/* Cerrar modales con botón o haciendo clic en el backdrop */
+document.querySelectorAll("[data-cerrar]").forEach((b) => (b.onclick = () => $(b.dataset.cerrar).close()));
+document.querySelectorAll("dialog").forEach((dlg) => {
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+});
+
+/* Máscara de pesos con $ y actualización en tiempo real */
+document.querySelectorAll(".precio-in").forEach((inp) => (inp.oninput = () => {
+  const d = inp.value.replace(/\D/g, "");
+  inp.value = d ? "$" + parseInt(d, 10).toLocaleString("es-CO") : "";
+  if (inp.id === "ePC" || inp.id === "ePV") actualizarEdicionDesdePrecio();
+}));
+
+/* Carga inicial paralela de productos y catálogos */
+async function cargarProductos() {
+  try { productos = (await api("/api/productos")).productos || []; render(productos); }
+  catch (e) { avisar("Error cargando productos: " + e.message); }
+}
+async function cargarCatalogos() {
+  try { catalogos = await api("/api/catalogos"); } catch {}
+}
+
+function render(lista) {
+  let t = "", c = "";
+  for (const p of lista) {
+    const st = Number(p.stock ?? 0), cl = st <= 0 ? "sin-stock" : "";
+    const mg = (calcMargen(Number(p.precio_venta ?? 0), Number(p.precio_compra ?? 0)) * 100).toFixed(1) + "%", k = esc(p.codigo);
+    t += `<tr data-codigo="${k}">
+      <td class="cod">${k}</td>
+      <td class="sub">${esc(p.categoria)}</td>
+      <td class="sub">${esc(p.subcategoria)}</td>
+      <td class="desc">${esc(p.descripcion)}</td>
+      <td class="stock ${cl}">${st}</td>
+      <td><div class="prov-txt" title="${esc(p.proveedor)}">${esc(p.proveedor)}</div></td>
+      <td class="num">${moneda(p.precio_compra)}</td>
+      <td class="num">${moneda(p.precio_venta)}</td>
+      <td class="num">${mg}</td>
+      <td><div class="cprov-txt" title="${esc(p.codigo_prov)}">${esc(p.codigo_prov)}</div></td>
+    </tr>`;
+    c += `<div class="card"><div class="badge">${k}</div><div class="d">${esc(p.descripcion) || "Sin descripción"}</div>
+      <div class="s">${esc(p.categoria)} / ${esc(p.subcategoria)}</div><div class="p">${moneda(p.precio_venta)}</div>
+      <div class="pie"><span class="${cl}">Stock: ${st}</span><button class="suave" style="padding:5px 10px" data-codigo="${k}">Editar</button></div></div>`;
+  }
+  $("tbody").innerHTML = t;
+  $("cards").innerHTML = c;
+}
+
+$("tbody").onclick = (e) => { const tr = e.target.closest("tr"); if (tr) abrirEditar(tr.dataset.codigo); };
+$("cards").onclick = (e) => { const b = e.target.closest("[data-codigo]"); if (b) abrirEditar(b.dataset.codigo); };
+
+$("txtBuscar").oninput = function () {
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    const q = norm(this.value);
+    render(!q ? productos : productos.filter((p) => [p.codigo, p.categoria, p.subcategoria, p.descripcion, p.proveedor, p.codigo_prov].some((v) => norm(v).includes(q))));
+  }, 140);
+};
+
+/* ---------- EDITAR PRODUCTO + VARIACIONES EN VIVO ---------- */
+function pintarPillVariacion(el, actual, inicial, invertirColor = false) {
+  if (!inicial || actual === inicial) {
+    el.className = "pill-var";
+    return;
+  }
+  const pct = ((actual - inicial) / inicial) * 100;
+  const sube = pct > 0;
+  const bueno = invertirColor ? !sube : sube;
+  el.textContent = `${sube ? "+" : ""}${pct.toFixed(1)}%`;
+  el.className = `pill-var visible ${bueno ? "pill-sube" : "pill-baja"}`;
+}
+
+function pintarEstadoMargen(mActual) {
+  if (!origEdit) return;
+  const diff = mActual - origEdit.mrg;
+  const inp = $("eMargen"), pill = $("varMargen");
+  if (Math.abs(diff) < 0.05) {
+    inp.classList.remove("mrg-sube", "mrg-baja");
+    pill.classList.remove("visible");
+  } else {
+    const sube = diff > 0;
+    inp.classList.toggle("mrg-sube", sube);
+    inp.classList.toggle("mrg-baja", !sube);
+    pill.textContent = `Ant: ${origEdit.mrg.toFixed(1)}%`;
+    pill.classList.add("visible");
+  }
+}
+
+function actualizarEdicionDesdePrecio() {
+  if (!origEdit) return;
+  const pc = num($("ePC").value), pv = num($("ePV").value);
+  pintarPillVariacion($("varPC"), pc, origEdit.pc, true);
+  pintarPillVariacion($("varPV"), pv, origEdit.pv);
+  const mPct = calcMargen(pv, pc) * 100;
+  $("eMargen").value = mPct.toFixed(1) + "%";
+  pintarEstadoMargen(mPct);
+}
+
+/* Edición directa del margen -> recalcula Precio Venta */
+$("eMargen").addEventListener("input", () => {
+  const raw = $("eMargen").value.replace(/[^\d.,-]/g, "").replace(",", ".");
+  const val = parseFloat(raw);
+  const mPct = isNaN(val) ? 0 : val;
+  if (raw === "" || raw === "0") $("eMargen").value = "0%";
+  const pc = num($("ePC").value);
+  if (pc > 0) {
+    const nuevoPV = Math.round((pc * (1 + mPct / 100)) / 0.9);
+    $("ePV").value = fmtPeso(nuevoPV);
+    pintarPillVariacion($("varPV"), nuevoPV, origEdit.pv);
+  }
+  pintarEstadoMargen(mPct);
+});
+$("eMargen").addEventListener("blur", () => {
+  const val = parseFloat($("eMargen").value.replace(/[^\d.,-]/g, "").replace(",", ".")) || 0;
+  $("eMargen").value = val.toFixed(1) + "%";
+});
+$("eMargen").addEventListener("focus", () => {
+  $("eMargen").value = $("eMargen").value.replace("%", "");
+  $("eMargen").select();
+});
+
+function abrirEditar(codigo) {
+  const p = productos.find((x) => x.codigo === codigo); if (!p) return;
+  codigoActual = codigo;
+  const pc = Number(p.precio_compra ?? 0), pv = Number(p.precio_venta ?? 0);
+  const mrg = calcMargen(pv, pc) * 100;
+  origEdit = { pc, pv, mrg };
+
+  $("eCodigo").textContent = p.codigo; $("eCat").textContent = p.categoria ?? ""; $("eSub").textContent = p.subcategoria ?? "";
+  $("eDesc").value = p.descripcion ?? ""; $("eProv").value = p.proveedor ?? ""; $("eCodProv").value = p.codigo_prov ?? "";
+  $("ePC").value = fmtPeso(pc);
+  $("ePV").value = fmtPeso(pv);
+  $("eStock").value = Number(p.stock ?? 0);
+  $("eMargen").value = mrg.toFixed(1) + "%";
+  $("eMargen").classList.remove("mrg-sube", "mrg-baja");
+  $("varPC").className = "pill-var";
+  $("varPV").className = "pill-var";
+  $("varMargen").className = "pill-var pill-ant";
+  $("mEditar").showModal();
+}
+
+$("btnGuardar").onclick = async function () {
+  if (!codigoActual) return;
+  this.disabled = true; this.textContent = "Guardando...";
+  try {
+    await api("/api/productos/" + encodeURIComponent(codigoActual), "PATCH", {
+      descripcion: $("eDesc").value, proveedor: $("eProv").value, codigo_prov: $("eCodProv").value,
+      precio_compra: num($("ePC").value), precio_venta: num($("ePV").value), stock: num($("eStock").value)
+    });
+    $("mEditar").close(); avisar("Producto actualizado", true); await cargarProductos();
+  } catch (e) { avisar(e.message); }
+  finally { this.disabled = false; this.textContent = "Guardar"; }
+};
+
+$("btnBorrar").onclick = () => $("mBorrar").showModal();
+$("btnConfirmarBorrar").onclick = async function () {
+  this.disabled = true; this.textContent = "Eliminando...";
+  try {
+    await api("/api/productos/" + encodeURIComponent(codigoActual), "DELETE");
+    $("mBorrar").close(); $("mEditar").close(); avisar("Producto eliminado", true); await cargarProductos();
+  } catch (e) { avisar(e.message); }
+  finally { this.disabled = false; this.textContent = "Eliminar"; }
+};
+
+/* ---------- COMBOBOX PERSONALIZADO ---------- */
+function setupCombo(inputId, listId, getItems, onSelect) {
+  const inp = $(inputId), list = $(listId);
+  let idx = -1;
+
+  function renderList(filtro = "") {
+    if (inp.disabled) return;
+    const q = norm(filtro);
+    const items = getItems().filter((it) => !q || norm(it.label).includes(q) || norm(it.code).includes(q));
+    idx = -1;
+    list.innerHTML = items.length
+      ? items.map((it, i) => `<div class="combo-opt" data-i="${i}" data-val="${esc(it.label)}"><span>${esc(it.label)}</span>${it.code ? `<small>${esc(it.code)}</small>` : ""}</div>`).join("")
+      : `<div class="combo-empty">Sin coincidencias</div>`;
+    list.classList.add("abierto");
+  }
+
+  inp.addEventListener("focus", () => renderList(""));
+  inp.addEventListener("input", () => { renderList(inp.value); onSelect(inp.value); });
+  inp.addEventListener("keydown", (e) => {
+    const opts = list.querySelectorAll(".combo-opt");
+    if (!opts.length) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); idx = (idx + 1) % opts.length; }
+    else if (e.key === "ArrowUp") { e.preventDefault(); idx = (idx - 1 + opts.length) % opts.length; }
+    else if (e.key === "Enter" && idx >= 0) {
+      e.preventDefault();
+      inp.value = opts[idx].dataset.val;
+      list.classList.remove("abierto");
+      onSelect(inp.value);
+      return;
+    } else if (e.key === "Escape") { list.classList.remove("abierto"); return; }
+    opts.forEach((o, i) => o.classList.toggle("activo", i === idx));
+    if (idx >= 0) opts[idx].scrollIntoView({ block: "nearest" });
+  });
+  list.addEventListener("mousedown", (e) => {
+    const opt = e.target.closest(".combo-opt");
+    if (!opt) return;
+    e.preventDefault();
+    inp.value = opt.dataset.val;
+    list.classList.remove("abierto");
+    onSelect(inp.value);
+  });
+  inp.addEventListener("blur", () => setTimeout(() => list.classList.remove("abierto"), 130));
+}
+
+const getCats = () => {
+  const map = new Map();
+  for (const c of catalogos.categorias) if (c.categoria) map.set(norm(c.categoria), { label: c.categoria, code: c.codigo || "" });
+  return [...map.values()];
+};
+
+setupCombo("aCat", "listCat", getCats, (val) => {
+  $("aSub").value = "";
+  $("aSub").disabled = !val.trim();
+  actualizarEspecial();
+});
+
+setupCombo("aSub", "listSub", () => {
+  const cn = norm($("aCat").value);
+  const subs = catalogos.subcategorias.filter((s) => norm(s.categorias) === cn).map((s) => ({ label: s.subcategoria, code: s.codigo || "" }));
+  if ($("aCat").value.trim() && !subs.some((s) => norm(s.label) === cn)) subs.push({ label: $("aCat").value.trim().toUpperCase(), code: "" });
+  return subs;
+}, () => actualizarEspecial());
+
+setupCombo("nsCat", "listNsCat", getCats, () => validarNuevaSub());
+
+/* ---------- TABS NUEVO PRODUCTO / CATEGORÍA / SUBCATEGORÍA ---------- */
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("activo"));
+    document.querySelectorAll(".tab-panel").forEach((p) => (p.style.display = "none"));
+    btn.classList.add("activo");
+    $(btn.dataset.tab).style.display = "block";
+  };
+});
+
+/* Crear Categoría */
+function validarNuevaCat() {
+  const cod = norm($("ncCodigo").value).replace(/[^A-Z]/g, "");
+  $("ncCodigo").value = cod;
+  if (!cod) { $("ncHint").textContent = ""; return true; }
+  const existe = catalogos.categorias.find((c) => norm(c.codigo) === cod);
+  $("ncHint").style.color = existe ? "#dc2626" : "#16a34a";
+  $("ncHint").textContent = existe ? `El código ${cod} ya está ocupado por "${existe.categoria}".` : `Código ${cod} disponible.`;
+  return !existe;
+}
+$("ncCodigo").oninput = validarNuevaCat;
+
+$("btnCrearCat").onclick = async function () {
+  const categoria = $("ncNombre").value.trim().toUpperCase();
+  const codigo = norm($("ncCodigo").value).replace(/[^A-Z]/g, "");
+  if (!categoria || codigo.length !== 2) return avisar("Ingrese el nombre y un código de exactamente 2 letras.");
+  if (!validarNuevaCat()) return avisar("Ese código de categoría ya existe.");
+  this.disabled = true; this.textContent = "Creando...";
+  try {
+    await api("/api/categorias", "POST", { categoria, codigo });
+    await cargarCatalogos();
+    $("ncNombre").value = ""; $("ncCodigo").value = ""; $("ncHint").textContent = "";
+    avisar(`Categoría "${categoria}" (${codigo}) creada`, true);
+    document.querySelector('[data-tab="tabProd"]').click();
+    $("aCat").value = categoria; $("aSub").disabled = false; actualizarEspecial();
+  } catch (e) { avisar(e.message); }
+  finally { this.disabled = false; this.textContent = "Crear categoría"; }
+};
+
+/* Crear Subcategoría */
+function validarNuevaSub() {
+  const cat = norm($("nsCat").value);
+  const cod = norm($("nsCodigo").value).replace(/[^A-Z]/g, "");
+  $("nsCodigo").value = cod;
+  if (!cod || !cat) { $("nsHint").textContent = ""; return true; }
+  const existe = catalogos.subcategorias.find((s) => norm(s.categorias) === cat && norm(s.codigo) === cod);
+  $("nsHint").style.color = existe ? "#dc2626" : "#16a34a";
+  $("nsHint").textContent = existe ? `El código ${cod} ya existe dentro de ${cat} ("${existe.subcategoria}").` : `Código ${cod} disponible en ${cat}.`;
+  return !existe;
+}
+$("nsCodigo").oninput = validarNuevaSub;
+
+$("btnCrearSub").onclick = async function () {
+  const categoria = $("nsCat").value.trim().toUpperCase();
+  const subcategoria = $("nsNombre").value.trim().toUpperCase();
+  const codigo = norm($("nsCodigo").value).replace(/[^A-Z]/g, "");
+  if (!categoria || !subcategoria || codigo.length !== 2) return avisar("Seleccione categoría, nombre y código de 2 letras.");
+  if (!validarNuevaSub()) return avisar("Ese código ya está ocupado en esta categoría.");
+  this.disabled = true; this.textContent = "Creando...";
+  try {
+    await api("/api/subcategorias", "POST", { categoria, subcategoria, codigo });
+    await cargarCatalogos();
+    $("nsNombre").value = ""; $("nsCodigo").value = ""; $("nsHint").textContent = "";
+    avisar(`Subcategoría "${subcategoria}" (${codigo}) creada`, true);
+    document.querySelector('[data-tab="tabProd"]').click();
+    $("aCat").value = categoria; $("aSub").disabled = false; $("aSub").value = subcategoria; actualizarEspecial();
+  } catch (e) { avisar(e.message); }
+  finally { this.disabled = false; this.textContent = "Crear subcategoría"; }
+};
+
+/* ---------- CREAR PRODUCTO ---------- */
+const especial = () => ["ACOPLE", "FITTING"].includes(norm($("aCat").value));
+const pideMedida = () => ["MANULI", "TIPO PESADO"].some((k) => norm($("aSub").value).includes(k));
+const datosCodigo = () => ({
+  categoria: $("aCat").value.trim().toUpperCase(), subcategoria: $("aSub").value.trim().toUpperCase(),
+  tamano: $("aTam").value === "__otro__" ? $("aTamManual").value.trim() : $("aTam").value,
+  medida: $("aMedida").value.trim(), conexion: $("aCon").value
+});
+
+function limpiarAgregar() { ["aDesc", "aProv", "aCodProv", "aPC", "aPV", "aStock", "aMedida"].forEach((i) => ($(i).value = "")); }
+function actualizarEspecial() {
+  const on = especial() && $("aSub").value.trim() !== "";
+  $("bloqueEsp").style.display = on ? "block" : "none";
+  $("gMedida").style.display = on && pideMedida() ? "block" : "none";
+  clearTimeout(timer);
+  const { categoria, subcategoria } = datosCodigo();
+  if (!categoria || !subcategoria) { $("aHint").textContent = ""; return; }
+  timer = setTimeout(async () => {
+    try {
+      const r = await api("/api/productos/codigo", "POST", datosCodigo());
+      $("aHint").textContent = r.codigo ? `Código asignado: ${r.codigo}` : (r.aviso || "");
+    } catch {}
+  }, 260);
+}
+
+$("btnAgregar").onclick = () => {
+  document.querySelector('[data-tab="tabProd"]').click();
+  $("aCat").value = ""; $("aSub").value = ""; $("aSub").disabled = true;
+  limpiarAgregar(); actualizarEspecial(); $("mAgregar").showModal();
+  if (!catalogos.categorias.length) cargarCatalogos();
+};
+
+$("aTam").onchange = () => { $("aTamManual").style.display = $("aTam").value === "__otro__" ? "block" : "none"; actualizarEspecial(); };
+["aTamManual", "aMedida"].forEach((i) => ($(i).oninput = actualizarEspecial));
+$("aCon").onchange = actualizarEspecial;
+
+$("btnCrear").onclick = async function () {
+  if (!$("aCat").value.trim() || !$("aSub").value.trim() || !$("aDesc").value.trim()) return avisar("Complete categoría, subcategoría y descripción.");
+  if (num($("aPV").value) <= 0) return avisar("El precio de venta debe ser mayor a $0.");
+  this.disabled = true; this.textContent = "Creando...";
+  try {
+    const r = await api("/api/productos", "POST", {
+      ...datosCodigo(), descripcion: $("aDesc").value, proveedor: $("aProv").value, codigo_prov: $("aCodProv").value,
+      precio_compra: num($("aPC").value), precio_venta: num($("aPV").value), stock: num($("aStock").value)
+    });
+    $("rCodigo").textContent = r.codigo; $("rDesc").textContent = r.descripcion;
+    document.querySelectorAll(".cp").forEach((b) => (b.textContent = "Copiar"));
+    $("mAgregar").close(); $("mResultado").showModal();
+    if ($("aVarios").checked) limpiarAgregar();
+    await cargarProductos();
+  } catch (e) { avisar(e.message); }
+  finally { this.disabled = false; this.textContent = "Crear producto"; }
+};
+
+document.querySelectorAll("[data-copiar]").forEach((b) => (b.onclick = async () => {
+  try { await navigator.clipboard.writeText($(b.dataset.copiar).textContent); b.textContent = "✓ Copiado"; }
+  catch { avisar("No se pudo copiar."); }
+}));
+$("btnOtro").onclick = () => { $("mResultado").close(); $("mAgregar").showModal(); $("aDesc").focus(); };
+
+/* Precarga simultánea al abrir la página */
+Promise.all([cargarProductos(), cargarCatalogos()]);
+</script>
+</body>
+</html>

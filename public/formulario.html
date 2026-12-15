@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThermoAir | Registro de equipo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --azul:#1e355e; --azul-hover:#152747; --texto:#182235; --muted:#64748b; --borde:#e2e8f0; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { min-height:100dvh; background:#172b4d; color:var(--texto); font:400 14px Inter,"Segoe UI",sans-serif; display:grid; place-items:center; padding:24px 16px; }
+  .fondo { position:fixed; inset:0; overflow:hidden; background:linear-gradient(135deg,#0b162a 0%,#172b4d 50%,#24406e 100%); z-index:0; }
+  .circulo { position:absolute; border-radius:50%; border:1px solid rgba(255,255,255,.08); }
+  .c1 { width:680px; height:680px; right:-200px; top:-220px; background:radial-gradient(circle,rgba(255,255,255,.03),transparent 70%); }
+  .c2 { width:480px; height:480px; right:-100px; top:-120px; border:1px dashed rgba(255,255,255,.12); }
+  .c3 { width:520px; height:520px; left:-180px; bottom:-180px; background:radial-gradient(circle,rgba(59,130,246,.08),transparent 70%); }
+  .c4 { width:240px; height:240px; left:12%; top:15%; }
+  .c5 { width:310px; height:310px; right:15%; bottom:8%; background:rgba(255,255,255,.015); }
+
+  .contenedor { position:relative; z-index:1; width:min(540px,100%); display:flex; flex-direction:column; gap:18px; }
+  header { color:#fff; display:flex; justify-content:center; align-items:center; padding-bottom:14px; border-bottom:1px solid rgba(255,255,255,.12); }
+  .marca { display:inline-flex; flex-direction:column; align-items:center; gap:3px; }
+  .logo { height:42px; display:block; }
+  .marca-subtitulo { font:700 13.5px "Plus Jakarta Sans",sans-serif; color:rgba(255,255,255,.88); letter-spacing:.3px; }
+
+  .tarjeta { background:#fff; border-radius:8px; border-top:4px solid var(--azul); padding:24px; box-shadow:0 20px 45px -12px rgba(0,0,0,.42); }
+  .tarjeta h1 { font:700 18px "Plus Jakarta Sans",sans-serif; color:var(--azul); margin-bottom:4px; }
+  .subtexto { color:var(--muted); font-size:13px; margin-bottom:18px; line-height:1.45; }
+
+  .dos { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .campo { margin-bottom:13px; }
+  label { display:block; font-size:12px; font-weight:600; color:#334155; margin-bottom:5px; }
+  label .req { color:#dc2626; }
+  label .opt { color:var(--muted); font-weight:400; font-size:11.5px; }
+
+  input { width:100%; padding:10px 12px; border:1px solid var(--borde); border-radius:6px; font:inherit; color:var(--texto); background:#fff; transition:border-color .15s, box-shadow .15s; }
+  input:focus { outline:none; border-color:var(--azul); box-shadow:0 0 0 3px rgba(30,53,94,.12); }
+  input.error { border-color:#dc2626; }
+
+  .btn-enviar { display:inline-block; text-align:center; text-decoration:none; width:100%; margin-top:4px; padding:11px 18px; border:0; border-radius:6px; background:var(--azul); color:#fff; font:600 13.5px "Plus Jakarta Sans",sans-serif; cursor:pointer; transition:background .15s, opacity .15s; }
+  .btn-enviar:hover { background:var(--azul-hover); }
+  .btn-enviar:disabled { opacity:.6; cursor:not-allowed; }
+
+  .estado { margin-top:14px; padding:12px 14px; border-radius:6px; font-size:13px; line-height:1.5; display:none; }
+  .estado.err { display:block; background:#fef2f2; border:1px solid #fca5a5; color:#991b1b; }
+
+  .exito-vista { display:none; flex-direction:column; gap:16px; }
+  .exito-vista.visible { display:flex; }
+  .exito-caja { background:#f0fdf4; border:1px solid #86efac; color:#166534; border-radius:6px; padding:16px; font-size:13.5px; line-height:1.55; }
+  .credenciales-finales { margin-top:10px; padding-top:10px; border-top:1px solid rgba(22,101,52,.2); font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px; display:flex; flex-direction:column; gap:4px; }
+
+  @media (max-width:540px) {
+    .dos { grid-template-columns:1fr; }
+    .tarjeta { padding:18px; }
+  }
+</style>
+</head>
+<body>
+<div class="fondo"><div class="circulo c1"></div><div class="circulo c2"></div><div class="circulo c3"></div><div class="circulo c4"></div><div class="circulo c5"></div></div>
+
+<div class="contenedor">
+  <header>
+    <div class="marca">
+      <img src="/recursos/logo/Imagotipo_ThermoAir.svg" alt="ThermoAir" class="logo">
+      <p class="marca-subtitulo">Registro de equipo</p>
+    </div>
+  </header>
+
+  <main class="tarjeta">
+    <div id="vistaFormulario">
+      <h1>Crear cuenta de usuario</h1>
+      <p class="subtexto">Completa tus datos para generar tu acceso al sistema.</p>
+
+      <form id="formRegistro" novalidate>
+        <div class="dos">
+          <div class="campo">
+            <label for="nombre">Nombre <span class="req">*</span></label>
+            <input id="nombre" name="nombre" autocomplete="given-name" placeholder="Ej: Juan" required>
+          </div>
+          <div class="campo">
+            <label for="apellido">Apellido <span class="req">*</span></label>
+            <input id="apellido" name="apellido" autocomplete="family-name" placeholder="Ej: Perez" required>
+          </div>
+        </div>
+
+        <div class="dos">
+          <div class="campo">
+            <label for="cc">Número de documento <span class="req">*</span></label>
+            <input id="cc" name="cc" inputmode="numeric" autocomplete="off" placeholder="Ej: 12345678910" required>
+          </div>
+          <div class="campo">
+            <label for="fecha_nacimiento">Fecha de nacimiento <span class="req">*</span></label>
+            <input id="fecha_nacimiento" name="fecha_nacimiento" type="date" autocomplete="bday" required>
+          </div>
+        </div>
+
+        <div class="dos">
+          <div class="campo">
+            <label for="telefono">Celular <span class="opt">(opcional)</span></label>
+            <input id="telefono" name="telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ej: 3001234567">
+          </div>
+          <div class="campo">
+            <label for="correo">Correo <span class="opt">(opcional)</span></label>
+            <input id="correo" name="correo" type="email" autocomplete="email" placeholder="Ej: nombre@thermoair.com">
+          </div>
+        </div>
+
+        <button class="btn-enviar" type="submit" id="btnSubmit">Registrarme</button>
+        <div class="estado" id="estado"></div>
+      </form>
+    </div>
+
+    <div id="vistaExito" class="exito-vista">
+      <div class="exito-caja">
+        <div>Registro completado. Guarda tus datos de acceso:</div>
+        <div class="credenciales-finales">
+          <div>Usuario asignado: <b id="resUsuario"></b></div>
+          <div>Contraseña inicial: <b id="resClave"></b></div>
+        </div>
+      </div>
+      <a class="btn-enviar" href="/index.html">Ir al inicio</a>
+    </div>
+  </main>
+</div>
+
+<script>
+const ENDPOINT_REGISTRO = "/api/usuarios/registro";
+const $ = (id) => document.getElementById(id);
+
+const limpiarTexto = (v) =>
+  String(v ?? "")
+    .trim()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+function generarUsuario(nombreRaw, apellidoRaw, ccRaw, fechaRaw) {
+  const partesNombre = limpiarTexto(nombreRaw).toLowerCase().split(" ").filter(Boolean);
+  const partesApellido = limpiarTexto(apellidoRaw).toLowerCase().split(" ").filter(Boolean);
+  const ccLimpia = String(ccRaw ?? "").replace(/\D/g, "");
+
+  if (!partesNombre.length || !partesApellido.length || ccLimpia.length < 2 || !fechaRaw) {
+    return "";
+  }
+
+  const n1 = partesNombre[0][0].toUpperCase();
+  const n2 = partesNombre.length > 1 ? partesNombre[1][0].toLowerCase() : "";
+  const apellido = partesApellido[0].toLowerCase();
+
+  const partesFecha = fechaRaw.split("-");
+  const dia = partesFecha.length === 3 ? partesFecha[2].padStart(2, "0") : "";
+  const ultimosDosCc = ccLimpia.slice(-2);
+
+  if (dia.length !== 2 || ultimosDosCc.length !== 2) return "";
+  return `${n1}${n2}${apellido}${dia}${ultimosDosCc}`;
+}
+
+["nombre", "apellido", "cc", "fecha_nacimiento"].forEach((id) => {
+  $(id).addEventListener("input", () => {
+    $(id).classList.remove("error");
+  });
+});
+
+function mostrarError(texto) {
+  const el = $("estado");
+  el.className = texto ? "estado err" : "estado";
+  el.textContent = texto;
+}
+
+$("formRegistro").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const nombre = $("nombre").value.trim();
+  const apellido = $("apellido").value.trim();
+  const cc = $("cc").value.replace(/\D/g, "");
+  const fecha_nacimiento = $("fecha_nacimiento").value;
+  const telefono = $("telefono").value.trim() || null;
+  const correo = $("correo").value.trim() || null;
+
+  const faltantes = [
+    ["nombre", !nombre],
+    ["apellido", !apellido],
+    ["cc", cc.length < 4],
+    ["fecha_nacimiento", !fecha_nacimiento]
+  ];
+
+  let hayError = false;
+  for (const [id, invalido] of faltantes) {
+    $(id).classList.toggle("error", invalido);
+    if (invalido) hayError = true;
+  }
+
+  if (hayError) {
+    return mostrarError("Completa nombre, apellido, número de documento y fecha de nacimiento.");
+  }
+
+  const usuario = generarUsuario(nombre, apellido, cc, fecha_nacimiento);
+
+  const payload = {
+    nombre,
+    apellido,
+    cc,
+    telefono,
+    correo,
+    fecha_nacimiento,
+    direccion: null,
+    ciudad: null,
+    cargo: null,
+    activo: true,
+    usuario,
+    password_hash: cc
+  };
+
+  $("btnSubmit").disabled = true;
+  $("btnSubmit").textContent = "Registrando...";
+  mostrarError("");
+
+  try {
+    const resp = await fetch(ENDPOINT_REGISTRO, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) throw new Error(data.error || `Error ${resp.status} al registrar`);
+
+    $("resUsuario").textContent = data.usuario || usuario;
+    $("resClave").textContent = cc;
+    $("vistaFormulario").style.display = "none";
+    $("vistaExito").classList.add("visible");
+  } catch (err) {
+    mostrarError(err.message || "No se pudo completar el registro.");
+  } finally {
+    $("btnSubmit").disabled = false;
+    $("btnSubmit").textContent = "Registrarme";
+  }
+});
+</script>
+</body>
+</html>
